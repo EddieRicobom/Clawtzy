@@ -5,9 +5,24 @@
   "versionUrl": "https://modrinth.com/mod/cobblemon/version/PdOzYHKU",
   "sha512": "8ba3bc7eb0bb6d52309ca339dfc9fb11adcffebe36d183e0a8df7c8e741edbcbc436c60cc877fd2b42aa224670825cf4f55946676b58ecf0e998f9feae2173c2",
   "artLicense": "https://gitlab.com/cable-mc/cobblemon-assets/-/blob/master/LICENSE",
-  "changes": "Original asset bytes and paths preserved under jar/. Per-model notices remain in their original folders.",
+  "changes": "Original asset bytes and notices are preserved. The release assets are under jar/ and supplemental Cobblemon source assets are under source/.",
   "species": 1025,
-  "speciesWithModels": 905,
+  "speciesWithModels": 907,
+  "speciesWithModelsInRelease": 905,
+  "sourceModels": [
+    {
+      "species": "yveltal",
+      "source": "https://gitlab.com/cable-mc/cobblemon-assets/-/tree/158bca53d4c4e8609efee882537b4cb8fe76b31d/blockbench/pokemon/gen6/0717_yveltal",
+      "author": "Cobblemon Team and contributors",
+      "license": "cobblemon/source/blockbench/pokemon/gen6/0717_yveltal/LICENSE"
+    },
+    {
+      "species": "buzzwole",
+      "source": "https://gitlab.com/cable-mc/cobblemon-assets/-/tree/158bca53d4c4e8609efee882537b4cb8fe76b31d/blockbench/pokemon/gen7/0794_buzzwole",
+      "author": "Cobblemon Team and contributors",
+      "license": "cobblemon/source/blockbench/pokemon/gen7/0794_buzzwole/LICENSE"
+    }
+  ],
   "geometryFiles": 1171,
   "animationFiles": 1011,
   "resources": 8654

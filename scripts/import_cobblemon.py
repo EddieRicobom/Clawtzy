@@ -1,4 +1,4 @@
-"""Extract Pokémon assets from the pinned official Cobblemon release."""
+"""Extract Pokémon assets from the pinned release and index the vendored Cobblemon source models."""
 
 import argparse
 from collections import defaultdict
@@ -26,6 +26,13 @@ SPECIES = "data/cobblemon/species/"
 SUBSTITUTE_MODEL = GENERIC + "models/substitute.geo.json"
 SUBSTITUTE_TEXTURE = ASSETS + "textures/pokemon/substitute.png"
 SUBSTITUTE_ANIMATION = GENERIC + "animations/substitute.animation.json"
+ART_SOURCE = "https://gitlab.com/cable-mc/cobblemon-assets"
+ART_REVISION = "158bca53d4c4e8609efee882537b4cb8fe76b31d"
+ART_DIR = "blockbench/pokemon/"
+SOURCE_MODELS = {
+    "yveltal": "gen6/0717_yveltal",
+    "buzzwole": "gen7/0794_buzzwole",
+}
 # Keep identifiers used by existing browser saves, even where Cobblemon uses a different spelling.
 LEGACY_IDS = {key.replace("-", ""): key for key in """
     ho-oh hakamo-o jangmo-o kommo-o tapu-bulu tapu-fini tapu-koko tapu-lele type-null mr-rime
@@ -108,6 +115,35 @@ def is_pokemon_resource(path):
     )
 
 
+def source_references(public, release_references):
+    references, credits = {}, []
+    for key, folder in SOURCE_MODELS.items():
+        if key in release_references:
+            continue
+        path = "cobblemon/source/" + ART_DIR + folder + "/"
+        model = path + key + ".geo.json"
+        texture = path + key + ".png"
+        animation = path + key + ".animation.json"
+        license_path = path + "LICENSE"
+        for resource in (model, texture, animation, license_path):
+            if not (public / resource).is_file():
+                raise ValueError(f"Missing vendored Cobblemon source asset: {resource}")
+        idle = f"animation.{key}.ground_idle"
+        animations = json.loads((public / animation).read_text(encoding="utf-8"))["animations"]
+        if idle not in animations:
+            raise ValueError(f"Missing source animation: {idle}")
+        references[key] = {
+            "model": model, "texture": texture, "animation": animation, "idleAnimation": idle,
+        }
+        credits.append({
+            "species": key,
+            "source": f"{ART_SOURCE}/-/tree/{ART_REVISION}/{ART_DIR}{folder}",
+            "author": "Cobblemon Team and contributors",
+            "license": license_path,
+        })
+    return references, credits
+
+
 def evolution_families(species_data):
     neighbors = {key: set() for key in species_data}
     for key, species in species_data.items():
@@ -152,8 +188,12 @@ def import_catalog(jar_path, root):
         raise ValueError("O SHA-512 do JAR difere da versão oficial fixada.")
 
     with ZipFile(jar_path) as jar:
+        public = root / "public"
         files = {info.filename for info in jar.infolist() if not info.is_dir()}
         references = references_for(jar, sorted(files))
+        release_count = len(references)
+        source_models, source_credits = source_references(public, references)
+        references.update(source_models)
         localization = read_json(jar, ASSETS + "lang/en_us.json")
         fallback = {
             "model": public_path(SUBSTITUTE_MODEL),
@@ -181,7 +221,6 @@ def import_catalog(jar_path, root):
             raise ValueError("Duplicated species in the Cobblemon catalogue.")
 
         resources = sorted(path for path in files if is_pokemon_resource(path))
-        public = root / "public"
         for path in resources:
             relative = PurePosixPath(path)
             if ".." in relative.parts:
@@ -200,17 +239,19 @@ def import_catalog(jar_path, root):
             "version": VERSION,
             "versionUrl": SOURCE,
             "sha512": SHA512,
-            "artLicense": "https://gitlab.com/cable-mc/cobblemon-assets/-/blob/master/LICENSE",
-            "changes": "Original asset bytes and paths preserved under jar/. Per-model notices remain in their original folders.",
+            "artLicense": ART_SOURCE + "/-/blob/master/LICENSE",
+            "changes": "Original asset bytes and notices are preserved. The release assets are under jar/ and supplemental Cobblemon source assets are under source/.",
             "species": len(catalog),
             "speciesWithModels": len(references),
+            "speciesWithModelsInRelease": release_count,
+            "sourceModels": source_credits,
             "geometryFiles": sum(path.endswith(".geo.json") for path in resources),
             "animationFiles": sum(path.endswith(".animation.json") for path in resources),
             "resources": len(resources),
         })
         write_json(root / "src" / "config" / "pokemonCatalog.json", catalog)
         write_json(root / "src" / "config" / "pokemonEvolutionFamilies.json", evolution_families(species_data))
-        print(f"Imported {len(catalog)} species ({len(references)} own models, {len(catalog) - len(references)} substitutes) and {len(resources)} files.")
+        print(f"Imported {len(catalog)} species ({release_count} release models, {len(source_models)} source models, {len(catalog) - len(references)} substitutes) and {len(resources)} release files.")
 
 
 def main():

@@ -2,9 +2,9 @@
 
 ## Pokémon fan adaptation
 
-This unofficial fan adaptation is based on [Claw Machine 3D](https://github.com/neciszhang/claw3d) by Necis, whose MIT license is preserved in `LICENSE`. The catalogue, prize models, textures and animation files come from the [official Cobblemon 1.8.4F release](https://modrinth.com/mod/cobblemon/version/PdOzYHKU), by the Cobblemon Team and contributors. The web game serves these resources locally. All 1,025 species can be drawn. There are 905 species with their own models and 120 that use the mod's substitute doll. The Pokédex plays supported idle tracks and honors the system's reduced-motion setting.
+This unofficial fan adaptation is based on [Claw Machine 3D](https://github.com/neciszhang/claw3d) by Necis, whose MIT license is preserved in `LICENSE`. All 1,025 species can be drawn. The [official Cobblemon 1.8.4F release](https://modrinth.com/mod/cobblemon/version/PdOzYHKU) supplies 905 species with their own models, textures and animations. The [Cobblemon team's art repository](https://gitlab.com/cable-mc/cobblemon-assets) supplies the models of Yveltal and Buzzwole. The other 118 species use the mod's substitute doll. The Pokédex plays supported idle tracks and honors the system's reduced-motion setting.
 
-Original asset bytes, paths and notices are preserved under `public/cobblemon/jar/`. See `public/cobblemon/credits.json` and the [Cobblemon asset license](https://gitlab.com/cable-mc/cobblemon-assets/-/blob/master/LICENSE). For a fresh extraction, run `python scripts/import_cobblemon.py`, or pass `--jar PATH` to reuse the pinned download.
+Original asset bytes, paths and notices are preserved under `public/cobblemon/jar/` and `public/cobblemon/source/`. See `public/cobblemon/credits.json` and the [Cobblemon asset license](https://gitlab.com/cable-mc/cobblemon-assets/-/blob/master/LICENSE). For a fresh extraction, run `python scripts/import_cobblemon.py`, or pass `--jar PATH` to reuse the pinned download.
 
 A fully client-side 3D claw machine game built with **React 19 + Three.js + Rapier physics**. Aim with the joystick and minimap, drop the claw, and pray your grip holds — the toy can slip mid-carry just like a real arcade machine. Coins, toy collection, achievements, and progress all persist locally; no server required.
 

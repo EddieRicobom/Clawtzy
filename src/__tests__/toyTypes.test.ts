@@ -2,6 +2,10 @@ import { Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
 import pikachuModel from '../../public/cobblemon/jar/assets/cobblemon/bedrock/pokemon/models/0025_pikachu/pikachu_male.geo.json'
 import pikachuAnimation from '../../public/cobblemon/jar/assets/cobblemon/bedrock/pokemon/animations/0025_pikachu/pikachu.animation.json'
+import yveltalModel from '../../public/cobblemon/source/blockbench/pokemon/gen6/0717_yveltal/yveltal.geo.json'
+import yveltalAnimation from '../../public/cobblemon/source/blockbench/pokemon/gen6/0717_yveltal/yveltal.animation.json'
+import buzzwoleModel from '../../public/cobblemon/source/blockbench/pokemon/gen7/0794_buzzwole/buzzwole.geo.json'
+import buzzwoleAnimation from '../../public/cobblemon/source/blockbench/pokemon/gen7/0794_buzzwole/buzzwole.animation.json'
 import { TOY, TOY_TYPES, TOY_TYPE_MAP, rollToyType } from '../config/gameConfig'
 import { prepareCobblemonIdle } from '../game/cobblemonAnimation'
 import { buildCobblemonGeometry, buildCobblemonRig } from '../game/cobblemonGeometry'
@@ -17,12 +21,33 @@ describe('toy types', () => {
     expect(TOY_TYPES).toHaveLength(1025)
     expect(new Set(TOY_TYPES.map(({ dex }) => dex)).size).toBe(1025)
     expect(new Set(TOY_TYPES.map(({ key }) => key)).size).toBe(1025)
-    expect(TOY_TYPES.filter(({ substitute }) => !substitute)).toHaveLength(905)
+    expect(TOY_TYPES.filter(({ substitute }) => !substitute)).toHaveLength(907)
     for (const { model, texture, animation, substitute } of TOY_TYPES) {
-      expect(model).toMatch(/^cobblemon\/jar\//)
-      expect(texture).toMatch(/^cobblemon\/jar\//)
-      if (animation) expect(animation).toMatch(/^cobblemon\/jar\//)
+      expect(model).toMatch(/^cobblemon\/(jar|source)\//)
+      expect(texture).toMatch(/^cobblemon\/(jar|source)\//)
+      if (animation) expect(animation).toMatch(/^cobblemon\/(jar|source)\//)
       expect(model.endsWith('/substitute.geo.json')).toBe(Boolean(substitute))
+    }
+  })
+
+  it.each([
+    { def: TOY_TYPE_MAP.yveltal, document: yveltalModel, animation: yveltalAnimation },
+    { def: TOY_TYPE_MAP.buzzwole, document: buzzwoleModel, animation: buzzwoleAnimation },
+  ])('renders and animates $def.name using its original assets', ({ def, document, animation }) => {
+    expect(def.substitute).toBeUndefined()
+    expect(def.model).toContain('/source/')
+    const material = new MeshBasicMaterial()
+    const prize = buildCobblemonGeometry(document, TOY.radius * 2)
+    const rig = buildCobblemonRig(document, material)
+    try {
+      expect(prize.getAttribute('position').count).toBeGreaterThan(0)
+      const pose = prepareCobblemonIdle(animation, def.idleAnimation!, rig)
+      expect(pose).toBeTypeOf('function')
+      pose?.(0.6)
+    } finally {
+      prize.dispose()
+      rig.dispose()
+      material.dispose()
     }
   })
 

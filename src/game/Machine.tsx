@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useGLTF } from '@react-three/drei'
-import { createPortal, useFrame } from '@react-three/fiber'
+import { createPortal, useFrame, useLoader } from '@react-three/fiber'
 import { RigidBody, CuboidCollider } from '@react-three/rapier'
 import * as THREE from 'three'
 import { ASSETS, PHYSICS } from '../config/gameConfig'
@@ -17,28 +17,56 @@ export function boxModelUrl(): string {
 }
 
 const W = PHYSICS
+const meadowArt = `${import.meta.env.BASE_URL}art/meadow-floor.png`
+
+/** Apply one continuous print to the original floor mesh, including its cut-out for the chute. */
+function mapFloor(geometry: THREE.BufferGeometry) {
+  const mapped = geometry.clone()
+  mapped.computeBoundingBox()
+  const { min, max } = mapped.boundingBox!
+  const points = mapped.getAttribute('position')
+  const uv = new Float32Array(points.count * 2)
+  for (let i = 0; i < points.count; i++) {
+    uv[i * 2] = (points.getX(i) - min.x) / (max.x - min.x)
+    uv[i * 2 + 1] = (max.z - points.getZ(i)) / (max.z - min.z)
+  }
+  mapped.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
+  return mapped
+}
 /** Coin slot: aligned with the coin-slot texture on the cabinet's front panel (below the red button) */
 export const COIN_SLOT = { x: -0.21, y: -0.655, z: 1.365 }
 
 /** Cabinet model + static colliders (walls / floor / exit chute / guard rails), control panel joystick/button linked to input */
 export function Machine() {
   const { scene } = useGLTF(boxModelUrl())
+  const meadow = useLoader(THREE.TextureLoader, meadowArt)
   const btn = useRef<THREE.Object3D | null>(null)
   const btnBaseY = useRef(0)
   const coin = useRef<THREE.Mesh>(null)
 
-  const { model, hand, shellMaterials } = useMemo(() => {
+  useLayoutEffect(() => {
+    meadow.colorSpace = THREE.SRGBColorSpace
+    meadow.magFilter = THREE.NearestFilter
+    meadow.needsUpdate = true
+  }, [meadow])
+
+  const { model, hand, floorGeometry, shellMaterials } = useMemo(() => {
     const model = scene.clone(true)
     const body = new THREE.MeshStandardMaterial({ color: '#ded7c8', roughness: 0.62, metalness: 0.08 })
-    const floor = new THREE.MeshStandardMaterial({ color: '#486838', roughness: 0.9 })
+    const floor = new THREE.MeshStandardMaterial({ map: meadow, color: '#b7c0a5', roughness: 0.9 })
     const button = new THREE.MeshStandardMaterial({ color: '#fa6a70', roughness: 0.42 })
     const stick = new THREE.MeshStandardMaterial({ color: '#49304c', roughness: 0.46 })
     const glass = makeCabinetGlass(1)
     const chuteGlass = makeCabinetGlass(0.48)
+    let floorGeometry: THREE.BufferGeometry | undefined
     model.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return
       if (object.name === 'body') object.material = body
-      if (object.name === 'dimian') object.material = floor
+      if (object.name === 'dimian') {
+        floorGeometry = mapFloor(object.geometry)
+        object.geometry = floorGeometry
+        object.material = floor
+      }
       if (object.name === 'btn' || object.name === 'btn.001') object.material = button
       if (object.name === 'hand') object.material = stick
       if (object.name === 'other' || object.name === 'box' || object.name === 'Plane') {
@@ -54,9 +82,12 @@ export function Machine() {
     const hand = model.getObjectByName('hand')
     btn.current = model.getObjectByName('btn') ?? null
     if (btn.current) btnBaseY.current = btn.current.position.y
-    return { model, hand, shellMaterials: [body, floor, button, stick, glass, chuteGlass] }
-  }, [scene])
-  useEffect(() => () => shellMaterials.forEach((material) => material.dispose()), [shellMaterials])
+    return { model, hand, floorGeometry, shellMaterials: [body, floor, button, stick, glass, chuteGlass] }
+  }, [scene, meadow])
+  useEffect(() => () => {
+    floorGeometry?.dispose()
+    shellMaterials.forEach((material) => material.dispose())
+  }, [floorGeometry, shellMaterials])
 
   useFrame((_, delta) => {
     const damp = 1 - Math.exp(-12 * delta)

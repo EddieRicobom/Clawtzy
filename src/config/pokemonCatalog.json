@@ -6456,11 +6456,10 @@
     "key": "yveltal",
     "name": "Yveltal",
     "dex": 717,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/source/blockbench/pokemon/gen6/0717_yveltal/yveltal.geo.json",
+    "texture": "cobblemon/source/blockbench/pokemon/gen6/0717_yveltal/yveltal.png",
+    "animation": "cobblemon/source/blockbench/pokemon/gen6/0717_yveltal/yveltal.animation.json",
+    "idleAnimation": "animation.yveltal.ground_idle"
   },
   {
     "key": "zygarde",
@@ -7162,11 +7161,10 @@
     "key": "buzzwole",
     "name": "Buzzwole",
     "dex": 794,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/source/blockbench/pokemon/gen7/0794_buzzwole/buzzwole.geo.json",
+    "texture": "cobblemon/source/blockbench/pokemon/gen7/0794_buzzwole/buzzwole.png",
+    "animation": "cobblemon/source/blockbench/pokemon/gen7/0794_buzzwole/buzzwole.animation.json",
+    "idleAnimation": "animation.buzzwole.ground_idle"
   },
   {
     "key": "pheromosa",
