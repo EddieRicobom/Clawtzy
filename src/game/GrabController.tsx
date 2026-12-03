@@ -1,6 +1,6 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { useRapier, type RapierRigidBody } from '@react-three/rapier'
+import { useBeforePhysicsStep, useRapier, type RapierRigidBody } from '@react-three/rapier'
 import * as THREE from 'three'
 import { CLAW, DIFFICULTY, GRIP, PHYSICS, TIMING } from '../config/gameConfig'
 import { useGameStore } from '../store/gameStore'
@@ -9,29 +9,22 @@ import { toyRegistry } from './Toys'
 import { sound } from '../audio/soundManager'
 import { AIM_REACH, findAimTarget, startDescent, updateDescent, type DescentState } from './prizeAim'
 import { findPrizeRecoveryPosition, isLooseBelowPrizeBed, isOutOfReachAtWall, prizeChutePosition } from './prizeChute'
+import { createPrizeGrip, stepPrizeGrip, type PrizeGrip, type SlipReason } from './gripPhysics'
 
 const easeInOut = (t: number) => t * t * (3 - 2 * t)
 const clamp01 = (t: number) => THREE.MathUtils.clamp(t, 0, 1)
 
-const _tiltE = new THREE.Euler()
-const _tiltQ = new THREE.Quaternion()
 const chuteQuietMs = 600
 const recoveryEveryMs = 200
 const wallQuietMs = 850
 const recoveryStatuses = ['UNPAID', 'TUTORIAL', 'COIN', 'READY', 'MOVING', 'CAMERA_SNAP', 'RESULT']
 type Store = ReturnType<typeof useGameStore.getState>
 
-interface HeldPrize {
-  id: number
-  off: { x: number; y: number; z: number }
-  rotation: THREE.Quaternion
-}
-
 interface Anchor {
   descent: DescentState
   x: number
   z: number
-  prizes: HeldPrize[]
+  prizes: PrizeGrip[]
   exitOffset: { x: number; z: number }
   enteredChute: Set<number>
   chuteBlockedAtStart: Set<number>
@@ -39,13 +32,12 @@ interface Anchor {
   lastChuteAt: number
   slipped: boolean
   slippedAt: number
-  slipReason: 'eccentric' | 'fastMove' | 'weakGrip' | null
-  grip: { pressure: number; creep: number; eccentricity: number }
-  bite: { id: number; since: number }
+  slipReason: SlipReason | null
+  assisted: boolean
+  bite: { id: number; since: number; closure: number }
   jaw: number
-  swing: { x: number; z: number; vx: number; vz: number }
-  prev: { x: number; z: number }
-  vel: { x: number; z: number }
+  driver: THREE.Vector3
+  driverVelocity: THREE.Vector3
 }
 
 const PHASE_DURATION: Record<GrabPhase, number> = {
@@ -83,29 +75,20 @@ export function GrabController() {
     slipped: false,
     slippedAt: 0,
     slipReason: null,
-    grip: { pressure: 0, creep: 0, eccentricity: 0 },
-    bite: { id: -1, since: 0 },
+    assisted: false,
+    bite: { id: -1, since: 0, closure: 0 },
     jaw: 1,
-    swing: { x: 0, z: 0, vx: 0, vz: 0 },
-    prev: { x: 0, z: 0 },
-    vel: { x: 0, z: 0 },
+    driver: new THREE.Vector3(),
+    driverVelocity: new THREE.Vector3(),
   })
 
-  function releasePrizes(a: Anchor, slipped: boolean) {
-    for (const { id, off } of a.prizes) {
-      const body = toyRegistry.get(id)
-      if (!body?.isKinematic()) continue
-      body.setBodyType(rapier.RigidBodyType.Dynamic, true)
-      body.setLinvel({
-        x: (slipped ? a.vel.x * 0.5 : 0) + a.swing.vx * 0.5,
-        y: slipped ? -0.4 : 0,
-        z: (slipped ? a.vel.z * 0.5 : 0) + a.swing.vz * 0.5,
-      }, true)
-      body.setAngvel({ x: a.swing.vz * 2.4, y: off.x * 2, z: -a.swing.vx * 2.4 }, true)
-    }
+  function releasePrizes(a: Anchor) {
+    for (const prize of a.prizes) prize.attached = false
+    refs.candidateToyId = -1
   }
 
-  function slipToy(a: Anchor, reason: NonNullable<Anchor['slipReason']>) {
+  function reportSlip(a: Anchor, reason: SlipReason) {
+    if (a.slipped) return
     a.slipped = true
     a.slippedAt = performance.now()
     a.slipReason = reason
@@ -113,8 +96,33 @@ export function GrabController() {
     refs.slipStreak += 1
     sound.play('slip')
     sound.vibrate(60)
-    releasePrizes(a, true)
   }
+
+  useBeforePhysicsStep(() => {
+    const a = grabAnchor.current
+    const store = useGameStore.getState()
+    if (store.status !== 'GRABBING') return
+    const attached = a.prizes.filter((prize) => prize.attached)
+    if (attached.length === 0) return
+
+    const dt = PHYSICS.timeStep
+    a.driverVelocity.copy(a.driver).negate()
+    a.driver.lerp(refs.clawPos, 1 - Math.exp(-29 * dt))
+    a.driverVelocity.add(a.driver).divideScalar(dt)
+    for (const grip of attached) {
+      const body = toyRegistry.get(grip.id)
+      if (!body?.isDynamic()) {
+        grip.attached = false
+        continue
+      }
+      const reason = stepPrizeGrip(grip, body, a.driver, a.driverVelocity, dt, store.settings.difficulty, attached.length, a.assisted)
+      if (reason) {
+        grip.attached = false
+        if (refs.grabPhase !== 'release') reportSlip(a, reason)
+      }
+    }
+    refs.candidateToyId = attached.find((prize) => prize.attached)?.id ?? -1
+  })
 
   useFrame((_, delta) => {
     const store = useGameStore.getState()
@@ -268,7 +276,7 @@ export function GrabController() {
 
     // — Timeout protection (FR-408) —
     let phaseDur = PHASE_DURATION[refs.grabPhase]
-    if (refs.grabPhase === 'ascend' && refs.candidateToyId < 0) {
+    if (refs.grabPhase === 'ascend' && a.prizes.length === 0) {
       phaseDur = TIMING.failAscendDuration // accelerated recall when nothing was caught
     } else if (refs.grabPhase === 'settle' && (a.slipped || a.prizes.length === 0) && !chuteBusy) {
       phaseDur = TIMING.slipSettleDuration
@@ -278,7 +286,7 @@ export function GrabController() {
     const elapsed = now - refs.phaseStart
     if (refs.grabPhase !== 'return' && elapsed > phaseDur + TIMING.phaseTimeoutExtra) {
       console.error('[claw] Grab phase timeout, force reset', refs.grabPhase)
-      releasePrizes(a, false)
+      releasePrizes(a)
       returnHome()
       refs.closeProgress = 0
       refs.clawPos.y = CLAW.restY
@@ -299,14 +307,18 @@ export function GrabController() {
         break
       }
       case 'close': {
-        refs.closeProgress = 1 - (1 - t) ** 2
-        if (refs.closeProgress >= 0.78) {
+        const closure = Math.min(1 - (1 - t) ** 2, refs.closeProgress + Math.min(delta, 0.05) * 3)
+        if (refs.closeProgress >= 0.52) {
           const id = judgeCandidates(store)[0]?.id ?? -1
-          if (a.bite.id !== id) a.bite = { id, since: now }
+          if (a.bite.id !== id) a.bite = { id, since: now, closure: refs.closeProgress }
+          // Slow the motor when the fingers meet a stable load.
+          refs.closeProgress = id >= 0 ? Math.min(closure, a.bite.closure + 0.075) : closure
           if (id >= 0 && now - a.bite.since >= 65) {
             setPhase('judge')
             break
           }
+        } else {
+          refs.closeProgress = closure
         }
         if (t >= 1) setPhase('judge')
         break
@@ -315,34 +327,16 @@ export function GrabController() {
         if (t >= 1) {
           const candidates = judgeCandidates(store, true)
           const primary = candidates[0]
+          a.jaw = refs.closeProgress
           refs.candidateToyId = primary?.id ?? -1
           if (!primary) {
             setPhase('ascend')
             break
           }
-          a.prizes = candidates.map(({ id, body }) => {
-            const pos = body.translation()
-            const rot = body.rotation()
-            body.setBodyType(rapier.RigidBodyType.KinematicPositionBased, true)
-            body.setNextKinematicTranslation(pos)
-            body.setNextKinematicRotation(rot)
-            return {
-              id,
-              off: { x: pos.x - refs.clawPos.x, y: pos.y - refs.clawPos.y, z: pos.z - refs.clawPos.z },
-              rotation: new THREE.Quaternion(rot.x, rot.y, rot.z, rot.w),
-            }
-          })
-          const offsets = a.prizes.map(({ off }) => off)
-          a.exitOffset = {
-            x: offsets.reduce((sum, off) => sum + off.x, 0) / offsets.length,
-            z: offsets.reduce((sum, off) => sum + off.z, 0) / offsets.length,
-          }
-          a.swing.x = a.swing.z = a.swing.vx = a.swing.vz = 0
-          a.prev.x = refs.clawPos.x
-          a.prev.z = refs.clawPos.z
-          a.vel.x = a.vel.z = 0
-          a.jaw = refs.closeProgress
-          a.grip = { pressure: primary.pressure, eccentricity: primary.eccentricity, creep: 0 }
+          a.prizes = candidates.map(({ id, body, contactPoint, pressure, eccentricity }) =>
+            createPrizeGrip(id, body, contactPoint, refs.clawPos, pressure, eccentricity))
+          a.assisted = store.settings.steadyGrip || refs.slipStreak >= GRIP.pityAfter
+          a.driver.copy(refs.clawPos)
           store.setToysStatus(candidates.map(({ id }) => id), 'held')
           refs.clawShakeAt = now
           sound.play('grip')
@@ -353,19 +347,16 @@ export function GrabController() {
       }
       case 'ascend': {
         refs.clawPos.y = THREE.MathUtils.lerp(a.descent.y, CLAW.restY, easeInOut(t))
-        const held = refs.candidateToyId >= 0 && !a.slipped
-        if (refs.candidateToyId < 0) refs.closeProgress = 1 - easeInOut(clamp01(t * 2.5))
-        if (held) {
-          updateSwing(a, delta)
-          if (updateGrip(a, delta, store, 0.1 * Math.sin(t * Math.PI))) slipToy(a, gripFailure(a))
-          else followPrizes(a)
+        const held = a.prizes.filter((prize) => prize.attached)
+        if (held.length === 0) {
+          const opening = a.slipped ? (now - a.slippedAt) / 240 : t * 2.5
+          refs.closeProgress = a.jaw * (1 - easeInOut(clamp01(opening)))
         }
-        if (a.slipped) refs.closeProgress = a.jaw * (1 - easeInOut(clamp01((now - a.slippedAt) / 240)))
         if (t >= 1) {
-          if (a.slipped) setPhase('settle')
-          else if (held) {
+          if (held.length > 0) {
             a.x = refs.clawPos.x
             a.z = refs.clawPos.z
+            a.exitOffset = getExitOffset(held, refs.clawPos)
             setPhase('toExit')
           } else {
             setPhase('settle')
@@ -374,27 +365,21 @@ export function GrabController() {
         break
       }
       case 'toExit': {
-        refs.clawPos.x = THREE.MathUtils.lerp(a.x, CLAW.exitX - a.exitOffset.x, easeInOut(t))
-        refs.clawPos.z = THREE.MathUtils.lerp(a.z, CLAW.exitZ - a.exitOffset.z, easeInOut(t))
-        updateSwing(a, delta)
-        if (updateGrip(a, delta, store)) {
-          slipToy(a, gripFailure(a))
+        if (!a.prizes.some((prize) => prize.attached)) {
           setPhase('settle')
-        } else {
-          followPrizes(a)
-          if (t >= 1) setPhase('release')
+          break
         }
+        const exitX = THREE.MathUtils.clamp(CLAW.exitX - a.exitOffset.x, ...CLAW.boundsX)
+        const exitZ = THREE.MathUtils.clamp(CLAW.exitZ - a.exitOffset.z, ...CLAW.boundsZ)
+        refs.clawPos.x = THREE.MathUtils.lerp(a.x, exitX, easeInOut(t))
+        refs.clawPos.z = THREE.MathUtils.lerp(a.z, exitZ, easeInOut(t))
+        if (t >= 1) setPhase('release')
         break
       }
       case 'release': {
         const opening = easeInOut(clamp01(t * 2))
         refs.closeProgress = a.jaw * (1 - opening)
-        if (opening < 0.78) {
-          updateSwing(a, delta)
-          followPrizes(a)
-        } else {
-          releasePrizes(a, false)
-        }
+        if (opening >= 0.53) releasePrizes(a)
         if (t >= 1) setPhase('settle')
         break
       }
@@ -412,6 +397,7 @@ export function GrabController() {
         const tr = refs.skipAnim ? 1 : t
         refs.clawPos.x = THREE.MathUtils.lerp(grabAnchor.current.x, CLAW.homeX, easeInOut(tr))
         refs.clawPos.z = THREE.MathUtils.lerp(grabAnchor.current.z, CLAW.homeZ, easeInOut(tr))
+        refs.closeProgress = Math.max(0, refs.closeProgress - delta * 4)
         if (tr >= 1 && ((!chuteBusy && chuteQuiet) || elapsed >= phaseDur + 1200)) finish()
         break
       }
@@ -468,6 +454,8 @@ function updateChute(a: Anchor, store: Store, now: number): boolean {
     if (position !== 'inside') a.chuteBlockedAtStart.delete(id)
     if (a.chuteBlockedAtStart.has(id)) continue
     if (position === 'inside') {
+      const grip = a.prizes.find((prize) => prize.id === id)
+      if (grip) grip.attached = false
       arrivals.push(id)
       a.enteredChute.add(id)
     } else if (position === 'above' && !body.isSleeping() && body.linvel().y < -0.04) {
@@ -490,6 +478,7 @@ interface Candidate {
   pressure: number
   eccentricity: number
   stable: boolean
+  contactPoint: THREE.Vector3
   directions: { tip: number; x: number; z: number }[]
 }
 
@@ -513,7 +502,10 @@ function judgeCandidates(store: Store, includeCompanions = false): Candidate[] {
     if (offset > AIM_REACH.edge || Math.abs(p.y - y - CLAW.heldOffsetY) > 0.18) continue
     const prize = body.collider(0)
     const directions: Candidate['directions'] = []
+    const contactPoint = new THREE.Vector3()
     let support = 0
+    let weight = 0
+    let liftSupport = 0
     let normalX = 0
     let normalZ = 0
     for (let index = 0; index < tips.length; index++) {
@@ -522,16 +514,23 @@ function judgeCandidates(store: Store, includeCompanions = false): Candidate[] {
       if (!contact) continue
       const { x, z } = contact.normal1
       directions.push({ tip: index, x, z })
-      support += 1 - clamp01(contact.distance / reach)
+      const compression = 1 - clamp01(contact.distance / reach)
+      const contactWeight = 0.2 + compression
+      contactPoint.addScaledVector(contact.point2, contactWeight)
+      weight += contactWeight
+      support += compression
+      liftSupport += Math.max(0, contact.normal1.y) * compression
       normalX += contact.normal1.x
       normalZ += contact.normal1.z
     }
     const fingers = directions.length
     if (fingers === 0) continue
-    const stable = fingers >= 3 || (fingers === 2 && offset <= AIM_REACH.center && Math.hypot(normalX, normalZ) <= 1.55)
+    const opposing = directions.some((left, index) => directions.slice(index + 1).some((right) => opposingContact(left, right)))
+    const balanced = opposing || Math.hypot(normalX, normalZ) / fingers <= 0.61
+    const stable = balanced && (fingers === 3 || (fingers === 2 && offset <= AIM_REACH.center))
     const eccentricity = clamp01(offset / 0.145)
-    const pressure = 0.38 + fingers * 0.18 + (support / fingers) * 0.28 - eccentricity * 0.30
-    candidates.push({ id, body, pressure, eccentricity, stable, directions })
+    const pressure = 0.38 + fingers * 0.18 + (support / fingers) * 0.28 + liftSupport * 0.08 - eccentricity * 0.30
+    candidates.push({ id, body, pressure, eccentricity, stable, directions, contactPoint: contactPoint.divideScalar(weight) })
   }
   const primary = candidates.filter(({ stable }) => stable).sort((a, b) => b.pressure - a.pressure)[0]
   if (!primary) {
@@ -564,53 +563,13 @@ function judgeCandidates(store: Store, includeCompanions = false): Candidate[] {
   return [primary, ...companions]
 }
 
-/** Spring-damper swing: claw acceleration drives the hanging toy sway */
-function updateSwing(a: Anchor, delta: number) {
-  const frameTime = Math.max(delta, 1e-4)
-  const dt = Math.min(frameTime, 0.05)
-  const vx = (refs.clawPos.x - a.prev.x) / frameTime
-  const vz = (refs.clawPos.z - a.prev.z) / frameTime
-  const ax = (vx - a.vel.x) / frameTime
-  const az = (vz - a.vel.z) / frameTime
-  a.vel.x = vx
-  a.vel.z = vz
-  a.prev.x = refs.clawPos.x
-  a.prev.z = refs.clawPos.z
-  const s = a.swing
-  s.vx += (-26 * s.x - 4.2 * s.vx - ax * 0.045) * dt
-  s.vz += (-26 * s.z - 4.2 * s.vz - az * 0.045) * dt
-  s.x = THREE.MathUtils.clamp(s.x + s.vx * dt, -0.09, 0.09)
-  s.z = THREE.MathUtils.clamp(s.z + s.vz * dt, -0.09, 0.09)
-}
-
-/** Insufficient support produces visible downward creep before the toy comes loose. */
-function updateGrip(a: Anchor, delta: number, store: ReturnType<typeof useGameStore.getState>, lifting = 0) {
-  if (store.settings.steadyGrip || refs.slipStreak >= GRIP.pityAfter) return false
-  const capacity = a.grip.pressure / GRIP.difficultyFactor[store.settings.difficulty]
-  const load = 0.48 + lifting + 0.06 * (a.prizes.length - 1) + Math.hypot(a.swing.x, a.swing.z) * 3.4
-    + Math.hypot(a.vel.x, a.vel.z) * 0.11
-  a.grip.creep += Math.max(0, load - capacity) * Math.min(delta, 0.05) * 0.44
-  return a.grip.creep >= GRIP.slipDistance
-}
-
-function gripFailure(a: Anchor): NonNullable<Anchor['slipReason']> {
-  if (Math.hypot(a.swing.x, a.swing.z) > GRIP.swingThreshold) return 'fastMove'
-  return a.grip.eccentricity > 0.45 ? 'eccentric' : 'weakGrip'
-}
-
-function followPrizes(a: Anchor) {
-  const s = a.swing
-  _tiltE.set(s.z * 2.4, 0, -s.x * 2.4)
-  for (const { id, off, rotation } of a.prizes) {
-    const body = toyRegistry.get(id)
-    if (!body?.isKinematic()) continue
-    body.wakeUp()
-    body.setNextKinematicTranslation({
-      x: refs.clawPos.x + off.x + s.x,
-      y: refs.clawPos.y + off.y - a.grip.creep - (Math.abs(s.x) + Math.abs(s.z)) * 0.18,
-      z: refs.clawPos.z + off.z + s.z,
-    })
-    _tiltQ.setFromEuler(_tiltE).multiply(rotation)
-    body.setNextKinematicRotation(_tiltQ)
+function getExitOffset(held: PrizeGrip[], claw: { x: number; z: number }) {
+  const offset = { x: 0, z: 0 }
+  for (const { id } of held) {
+    const center = toyRegistry.get(id)?.worldCom()
+    if (!center) continue
+    offset.x += (center.x - claw.x) / held.length
+    offset.z += (center.z - claw.z) / held.length
   }
+  return offset
 }

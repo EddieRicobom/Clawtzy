@@ -68,7 +68,7 @@ export interface Settings {
   debug: boolean
   perfPanel: boolean
   language: 'en' | 'zh'
-  /** Steady-grip mode: a grabbed toy never slips (assist/demo) */
+  /** Steady-grip mode increases holding force and tolerance for a slip. */
   steadyGrip: boolean
   /** Aim assist: projection ring under the claw with a catchable hint */
   aimAssist: boolean

@@ -12,6 +12,7 @@ export const ASSETS = {
 
 export const PHYSICS = {
   gravity: [0, -10, 0] as [number, number, number],
+  timeStep: 1 / 60,
   floorY: -0.12,
   wallX: 0.85,
   wallZFront: 0.82,
@@ -52,10 +53,8 @@ export const COIN = {
 
 /** Grip & slip: player actions influence the outcome (aim accuracy, movement speed, difficulty) */
 export const GRIP = {
-  swingThreshold: 0.045,
-  slipDistance: 0.075,
   difficultyFactor: { easy: 0.7, normal: 1.0, hard: 1.35 } as Record<Difficulty, number>,
-  pityAfter: 2, // after N consecutive slips the grip locks and the next catch holds (payout cycle)
+  pityAfter: 2, // Assist the next grip after consecutive slips.
 }
 
 export const TIMING = {

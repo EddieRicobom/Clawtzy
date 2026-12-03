@@ -15,9 +15,9 @@ A fully client-side 3D claw machine game built with **React 19 + Three.js + Rapi
 ## Gameplay
 
 - **Insert a coin** (1 🪙 per grab), move the claw with the joystick / WASD / arrow keys, press **START**
-- The three-prong claw physically closes around toys — a toy touched by all three prongs is caught
-- Caught ≠ won: the toy **swings while carried and can slip**, driven by your aim accuracy, movement speed, toy weight, and difficulty; slipping near the chute can still luckily roll in
-- Two consecutive slips lock the grip: the next catch is guaranteed (pity system)
+- The three-prong claw slows against a stable grip. Each prize keeps its weight and collisions while it is carried.
+- An off-center or crowded grip can lose individual prizes. Every Pokémon that drops into the chute counts.
+- Two consecutive slips give the next grip stronger assistance.
 - Wins pay back 1 🪙 and rarity-based ⭐ stars; check the album for collection and achievements
 
 ## Features

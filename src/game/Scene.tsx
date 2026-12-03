@@ -99,6 +99,7 @@ export function Scene() {
       <Physics
         key={resetNonce}
         gravity={PHYSICS.gravity}
+        timeStep={PHYSICS.timeStep}
         paused={status === 'PAUSED' || status === 'RESETTING'}
         debug={debug}
       >

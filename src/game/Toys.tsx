@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { TOY, TOY_TYPE_MAP, TOY_TYPES, type ToyTypeDef } from '../config/gameConfig'
 import { toyBodies, useGameStore, type ToyMeta } from '../store/gameStore'
 import { buildCobblemonGeometry } from './cobblemonGeometry'
-import { prizeColliderArgs } from './prizeCollider'
+import { prizeColliderArgs, prizeMass } from './prizeCollider'
 
 /** Grab controller manipulates toy rigid bodies directly through this registry */
 export const toyRegistry = new Map<number, RapierRigidBody>()
@@ -95,7 +95,7 @@ function ToyBody({ id, spawn, args }: Pick<ToyMeta, 'id' | 'spawn'> & { args: Re
       linearDamping={0.4}
       angularDamping={0.6}
     >
-      <RoundCuboidCollider args={args} mass={TOY.mass} friction={0.68} restitution={0.08} />
+      <RoundCuboidCollider args={args} mass={prizeMass(args)} friction={0.68} restitution={0.08} />
     </RigidBody>
   )
 }
