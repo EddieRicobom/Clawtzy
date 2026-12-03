@@ -3,11 +3,12 @@ import { OrbitControls } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
-import { RENDER, TIMING } from '../config/gameConfig'
+import { PHYSICS, RENDER, TIMING } from '../config/gameConfig'
 import { useGameStore } from '../store/gameStore'
 import { refs } from '../store/refs'
 import { prefersReducedMotion } from '../utils/capabilities'
 import { COIN_SLOT } from './Machine'
+import { toyRegistry } from './Toys'
 
 const HALF_PI = Math.PI / 2
 
@@ -26,10 +27,15 @@ function applyShake(cam: THREE.Camera) {
 }
 
 type CineMode = 'none' | 'coin' | 'carry'
+const releaseFollowMs = 520
+
+function isCapturePhase(phase: typeof refs.grabPhase) {
+  return phase === 'ascend' || phase === 'toExit' || phase === 'release' || phase === 'settle'
+}
 
 /**
  * Orbit camera: limited rotate/zoom + four-way snap (FR-301~303),
- * with cinematic direction: push in for coin-slot close-up on coin, follow the claw carrying the toy to the exit.
+ * Push in for the coin and follow the captured prize from the lift to the drop.
  */
 export function CameraRig() {
   const { width, height } = useThree((state) => state.size)
@@ -45,6 +51,7 @@ export function CameraRig() {
   }>({ mode: 'none', saved: null, returning: false })
   const tmpPos = useRef(new THREE.Vector3())
   const tmpTgt = useRef(new THREE.Vector3())
+  const trackedPrize = useRef({ id: -1, round: -1, releasedAt: 0 })
 
   useLayoutEffect(() => {
     const orbit = controls.current
@@ -85,17 +92,41 @@ export function CameraRig() {
 
     // — Cinematic director —
     const store = useGameStore.getState()
+    const tracking = trackedPrize.current
+    const now = performance.now()
+    const automatic = store.settings.autoCamera && !prefersReducedMotion() && !store.photoMode
+    if (tracking.round !== refs.roundStartedAt || store.status !== 'GRABBING') {
+      tracking.id = -1
+      tracking.releasedAt = 0
+      tracking.round = refs.roundStartedAt
+    }
+
     let want: CineMode = 'none'
-    if (!prefersReducedMotion() && store.settings.autoCamera) {
+    let prizePosition: THREE.Vector3Like | undefined
+    if (automatic) {
       if (store.status === 'COIN') want = 'coin'
-      else if (
-        store.status === 'GRABBING' &&
-        (refs.grabPhase === 'toExit' || refs.grabPhase === 'release' || refs.grabPhase === 'settle')
-      ) {
-        want = 'carry'
+      else if (store.status === 'GRABBING' && isCapturePhase(refs.grabPhase)) {
+        const heldId = refs.candidateToyId
+        if (heldId >= 0) {
+          tracking.id = heldId
+          tracking.releasedAt = 0
+        } else if (tracking.id >= 0 && !tracking.releasedAt) {
+          tracking.releasedAt = now
+        }
+        const body = tracking.id >= 0 ? toyRegistry.get(tracking.id) : undefined
+        if (body?.isDynamic() && (!tracking.releasedAt || now - tracking.releasedAt <= releaseFollowMs)) {
+          const center = body.worldCom()
+          if (center.y >= PHYSICS.floorY) {
+            prizePosition = center
+            want = 'carry'
+          } else {
+            tracking.id = -1
+          }
+        }
       }
     }
-    const k = 1 - Math.exp(-4.5 * delta)
+    const dt = Math.min(delta, 0.05)
+    const k = 1 - Math.exp(-5 * dt)
 
     if (want !== 'none') {
       if (cine.current.mode === 'none' && !cine.current.returning) {
@@ -107,20 +138,26 @@ export function CameraRig() {
       if (want === 'coin') {
         tmpTgt.current.set(COIN_SLOT.x, COIN_SLOT.y + 0.05, COIN_SLOT.z)
         tmpPos.current.set(COIN_SLOT.x + 0.28, COIN_SLOT.y + 0.42, COIN_SLOT.z + 1.3)
-      } else {
-        // Follow the claw and toy as they move toward the exit
-        tmpTgt.current.set(refs.clawPos.x, Math.max(0.15, refs.clawPos.y - 0.3), refs.clawPos.z)
-        const az = refs.snappedAzimuth
+      } else if (prizePosition) {
+        const origin = cine.current.saved
+        const az = origin
+          ? Math.atan2(origin.pos.x - origin.target.x, origin.pos.z - origin.target.z)
+          : refs.snappedAzimuth
+        const portraitFit = Math.max(1, (0.64 * height) / Math.max(1, width))
+        const distance = 1.03 * portraitFit
+        const heightOffset = 0.31 * portraitFit
+        tmpTgt.current.copy(prizePosition)
+        tmpTgt.current.y += 0.06
         tmpPos.current.set(
-          tmpTgt.current.x + Math.sin(az) * 2.1,
-          tmpTgt.current.y + 0.85,
-          tmpTgt.current.z + Math.cos(az) * 2.1,
+          tmpTgt.current.x + Math.sin(az) * distance,
+          tmpTgt.current.y + heightOffset,
+          tmpTgt.current.z + Math.cos(az) * distance,
         )
       }
-      cam.position.lerp(tmpPos.current, k)
-      c.target.lerp(tmpTgt.current, k)
+      const follow = want === 'carry' ? 1 - Math.exp(-6.8 * dt) : k
+      cam.position.lerp(tmpPos.current, follow)
+      c.target.lerp(tmpTgt.current, follow)
       cam.lookAt(c.target)
-      applyShake(cam)
       return
     }
 

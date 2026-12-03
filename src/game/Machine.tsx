@@ -10,6 +10,7 @@ import { supportsWebP } from '../utils/capabilities'
 import { CabinetSkin } from './CabinetSkin'
 import { CABINET_GLASS_LAYER, makeCabinetGlass } from './cabinetGlass'
 import { JoystickBall } from './JoystickBall'
+import { PrizeGrass } from './PrizeGrass'
 
 export function boxModelUrl(): string {
   return supportsWebP() ? ASSETS.box.webp : ASSETS.box.fallback
@@ -29,7 +30,7 @@ export function Machine() {
   const { model, hand, shellMaterials } = useMemo(() => {
     const model = scene.clone(true)
     const body = new THREE.MeshStandardMaterial({ color: '#ded7c8', roughness: 0.62, metalness: 0.08 })
-    const floor = new THREE.MeshStandardMaterial({ color: '#425954', roughness: 0.88 })
+    const floor = new THREE.MeshStandardMaterial({ color: '#486838', roughness: 0.9 })
     const button = new THREE.MeshStandardMaterial({ color: '#fa6a70', roughness: 0.42 })
     const stick = new THREE.MeshStandardMaterial({ color: '#49304c', roughness: 0.46 })
     const glass = makeCabinetGlass(1)
@@ -118,6 +119,7 @@ export function Machine() {
       <primitive object={model} />
       {hand && createPortal(<JoystickBall />, hand)}
       <CabinetSkin />
+      <PrizeGrass />
       {/* Coin slot: golden panel over the model's coin-slot texture + vertical coin slit */}
       <mesh position={[COIN_SLOT.x, COIN_SLOT.y, COIN_SLOT.z - 0.006]}>
         <boxGeometry args={[0.14, 0.26, 0.012]} />
