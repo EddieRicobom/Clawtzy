@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useGLTF } from '@react-three/drei'
-import { useFrame } from '@react-three/fiber'
+import { createPortal, useFrame } from '@react-three/fiber'
 import { RigidBody, CuboidCollider } from '@react-three/rapier'
 import * as THREE from 'three'
 import { ASSETS, PHYSICS } from '../config/gameConfig'
@@ -9,6 +9,7 @@ import { useGameStore } from '../store/gameStore'
 import { supportsWebP } from '../utils/capabilities'
 import { CabinetSkin } from './CabinetSkin'
 import { CABINET_GLASS_LAYER, makeCabinetGlass } from './cabinetGlass'
+import { JoystickBall } from './JoystickBall'
 
 export function boxModelUrl(): string {
   return supportsWebP() ? ASSETS.box.webp : ASSETS.box.fallback
@@ -21,12 +22,11 @@ export const COIN_SLOT = { x: -0.21, y: -0.655, z: 1.365 }
 /** Cabinet model + static colliders (walls / floor / exit chute / guard rails), control panel joystick/button linked to input */
 export function Machine() {
   const { scene } = useGLTF(boxModelUrl())
-  const hand = useRef<THREE.Object3D | null>(null)
   const btn = useRef<THREE.Object3D | null>(null)
   const btnBaseY = useRef(0)
   const coin = useRef<THREE.Mesh>(null)
 
-  const { model, shellMaterials } = useMemo(() => {
+  const { model, hand, shellMaterials } = useMemo(() => {
     const model = scene.clone(true)
     const body = new THREE.MeshStandardMaterial({ color: '#ded7c8', roughness: 0.62, metalness: 0.08 })
     const floor = new THREE.MeshStandardMaterial({ color: '#425954', roughness: 0.88 })
@@ -50,21 +50,21 @@ export function Machine() {
       // The roof and side glass should stay clear when a prize passes behind them.
       object.receiveShadow = materials.some((material) => !material.transparent)
     })
-    hand.current = model.getObjectByName('hand') ?? null
+    const hand = model.getObjectByName('hand')
     btn.current = model.getObjectByName('btn') ?? null
     if (btn.current) btnBaseY.current = btn.current.position.y
-    return { model, shellMaterials: [body, floor, button, stick, glass, chuteGlass] }
+    return { model, hand, shellMaterials: [body, floor, button, stick, glass, chuteGlass] }
   }, [scene])
   useEffect(() => () => shellMaterials.forEach((material) => material.dispose()), [shellMaterials])
 
   useFrame((_, delta) => {
     const damp = 1 - Math.exp(-12 * delta)
     // Control panel joystick tilts toward the movement direction
-    if (hand.current) {
+    if (hand) {
       const targetX = refs.moveVec.z * 0.38
       const targetZ = -refs.moveVec.x * 0.38
-      hand.current.rotation.x += (targetX - hand.current.rotation.x) * damp
-      hand.current.rotation.z += (targetZ - hand.current.rotation.z) * damp
+      hand.rotation.x += (targetX - hand.rotation.x) * damp
+      hand.rotation.z += (targetZ - hand.rotation.z) * damp
     }
     // Red button presses down briefly when coin finishes and descent begins
     if (btn.current) {
@@ -116,6 +116,7 @@ export function Machine() {
   return (
     <>
       <primitive object={model} />
+      {hand && createPortal(<JoystickBall />, hand)}
       <CabinetSkin />
       {/* Coin slot: golden panel over the model's coin-slot texture + vertical coin slit */}
       <mesh position={[COIN_SLOT.x, COIN_SLOT.y, COIN_SLOT.z - 0.006]}>

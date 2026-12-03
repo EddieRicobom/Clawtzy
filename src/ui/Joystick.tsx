@@ -122,7 +122,7 @@ export function Joystick() {
           <span>▼</span>
           <span>◀</span>
         </div>
-        <div ref={knobRef} className="joystick-knob" />
+        <div ref={knobRef} className="arcade-mark joystick-knob" aria-hidden="true" />
       </div>
     </>
   )

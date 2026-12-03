@@ -304,11 +304,17 @@ body {
 .joystick-cross span:nth-child(4) { left: 7px; top: 50%; transform: translateY(-50%); }
 .joystick-knob {
   width: 45%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 36% 27%, #fbaaa4, #db6772 62%, #a24559);
-  border: 2px solid #f7bbab;
-  box-shadow: 0 5px 0 #713645, 0 10px 12px #0f131b80, inset 0 -2px 3px #97294462;
+  background:
+    radial-gradient(ellipse at 30% 20%, #fff2da8f, transparent 42%),
+    linear-gradient(145deg, transparent 42%, #1016244d),
+    linear-gradient(#ed4753 0 43%, #212a36 43% 57%, #f7f0e1 57%);
+  border: 2px solid #f5e0d2;
+  box-shadow: 0 4px 0 #33414f, 0 9px 12px #090f17a0, inset 0 -3px 5px #212a363e;
+}
+.joystick-knob::after {
+  width: 34%;
+  border: 2px solid #212a36;
+  box-shadow: inset 0 -2px 3px #212a363d;
 }
 .joystick-knob.active { border-color: var(--cream); }
 
