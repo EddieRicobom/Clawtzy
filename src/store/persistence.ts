@@ -8,11 +8,12 @@ export function storageGet<T>(key: string, fallback: T): T {
   }
 }
 
-export function storageSet(key: string, value: unknown): void {
+export function storageSet(key: string, value: unknown): boolean {
   try {
     window.localStorage.setItem(key, JSON.stringify(value))
+    return true
   } catch {
-    // Silently degrade when storage is unavailable (FR: local storage unavailable)
+    return false
   }
 }
 

@@ -1,0 +1,216 @@
+.album-backdrop {
+  padding: clamp(8px, 3vw, 20px);
+}
+
+.album-backdrop .album-card {
+  width: min(720px, 100%);
+  max-height: min(820px, 87dvh);
+  overflow: hidden;
+  gap: 14px;
+  padding: 18px clamp(12px, 3vw, 24px) 14px;
+  text-align: left;
+}
+
+.album-header {
+  display: grid;
+  gap: 6px;
+  padding-right: 32px;
+}
+
+.album-totals {
+  display: flex;
+  align-items: baseline;
+  gap: 6px 18px;
+  flex-wrap: wrap;
+}
+
+.album-totals .album-stars {
+  color: #ffd257;
+  margin: 0;
+  font-weight: 750;
+}
+
+.album-header progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  accent-color: #ffd257;
+}
+
+.album-list {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.album-list[hidden], .album-preview canvas[hidden] { display: none; }
+
+.album-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.album-toolbar input {
+  flex: 1 1 200px;
+  min-width: 0;
+  border-radius: 9px;
+  border: 1px solid #806eb7;
+  background: #1d123d;
+  color: inherit;
+  padding: 8px 12px;
+  font: inherit;
+}
+
+.album-toolbar input::placeholder { color: #c4b8e0; }
+
+.album-filters {
+  display: flex;
+  gap: 4px;
+}
+
+.album-filters button, .album-back, .album-preview-controls button, .album-backup-buttons button {
+  min-height: 38px;
+  border-radius: 9px;
+  border: 1px solid #7968aa;
+  padding: 5px 10px;
+  background: #2d1c55;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.album-filters button[aria-pressed="true"] {
+  background: #ffd257;
+  border-color: #ffd257;
+  color: #211634;
+  font-weight: 700;
+}
+
+.album-card :is(button, input, summary, a):focus-visible {
+  outline: 2px solid #ffd257;
+  outline-offset: 2px;
+}
+
+.album-scroll, .album-detail {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #8873b9 transparent;
+}
+
+.album-scroll { padding: 3px; }
+
+.album-scroll .album-grid {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+}
+
+.album-grid .album-cell {
+  width: 100%;
+  height: 100%;
+  gap: 5px;
+  padding: 8px 5px;
+  color: #fff4dc;
+  background: #39245e;
+  border: 1px solid #9e84cd;
+  font-family: inherit;
+  text-align: center;
+}
+
+button.album-cell { cursor: pointer; }
+button.album-cell:hover { background: #4a3074; border-color: #ffd257; }
+
+.album-grid .album-cell.locked {
+  color: #c3b8de;
+  border-color: #534378;
+  background: #271a45;
+  opacity: 1;
+  filter: none;
+}
+
+.album-cell b { overflow-wrap: anywhere; }
+.album-number { color: #d5c8f3; font-variant-numeric: tabular-nums; }
+.album-empty { padding: 16px 0; }
+.album-achievements-section summary { cursor: pointer; padding: 8px 0; }
+
+.album-backup {
+  border: 1px solid #7968aa;
+  border-radius: 9px;
+  margin-bottom: 10px;
+  padding: 4px 10px;
+}
+
+.album-backup summary { cursor: pointer; padding: 6px 2px; }
+.album-backup p { margin: 6px 0; }
+.album-backup .album-backup-warning { color: #ffd257; }
+.album-backup-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.album-backup-buttons button:disabled { opacity: 0.55; cursor: wait; }
+
+.album-detail {
+  display: grid;
+  gap: 8px;
+  padding: 3px;
+}
+
+.album-back { justify-self: start; }
+
+.album-detail-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.album-detail-heading h3 {
+  font-size: clamp(18px, 5vw, 24px);
+  line-height: 1.2;
+  margin: 0;
+}
+
+.album-preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(148px, 36dvh, 320px);
+  overflow: hidden;
+  border: 1px solid #665194;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at center, #523771, #1b1134 80%);
+}
+
+.album-preview canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+
+.album-preview canvas:active { cursor: grabbing; }
+
+.album-preview img {
+  width: min(70%, 240px);
+  height: 80%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.album-preview p { z-index: 1; text-align: center; }
+
+.album-preview-controls, .album-detail-facts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.album-preview-controls button {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 20px;
+}

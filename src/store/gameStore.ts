@@ -1,10 +1,8 @@
 import { create } from 'zustand'
 import {
   COIN,
-  DIFFICULTY,
   STORAGE_KEYS,
   TIMING,
-  TOY,
   TOY_TYPES,
   rollToyType,
   type Difficulty,
@@ -12,7 +10,17 @@ import {
   type ToyTypeKey,
 } from '../config/gameConfig'
 import { storageGet, storageRemove, storageSet } from './persistence'
+import {
+  exportProgress,
+  isProgressStorageKey,
+  loadProgress,
+  parseProgressBackup,
+  persistProgress,
+  retryProgressSave,
+  type Progress,
+} from './collectionProgress'
 import { clearMovementInput, refs, resetRoundRefs } from './refs'
+import { buildPrizePile, type PrizePosition } from '../game/prizePile'
 
 export type GameStatus =
   | 'BOOT'
@@ -31,20 +39,22 @@ export type GameStatus =
   | 'COMPLETED'
   | 'ERROR'
 
-export interface Progress {
-  stars: number
-  collection: Partial<Record<ToyTypeKey, number>>
-  achievements: string[]
-}
-
 export type SlipReason = 'eccentric' | 'fastMove' | 'weakGrip'
+
+interface RoundOutcome {
+  timeMs: number
+  prizeIds: readonly number[]
+  bounced?: boolean
+  slipped?: boolean
+  slipReason?: SlipReason | null
+}
 
 export type Overlay = 'none' | 'settings' | 'help' | 'history' | 'confirmRestart' | 'confirmClear' | 'album'
 
 export interface ToyMeta {
   id: number
   status: 'inBox' | 'held' | 'out'
-  spawn: [number, number]
+  spawn: PrizePosition
   type: ToyTypeKey
 }
 
@@ -105,8 +115,8 @@ const defaultSettings: Settings = {
 
 const defaultStats: Stats = { attempts: 0, successes: 0, fastestTime: null, recent: [] }
 
-function buildToys(difficulty: Difficulty): ToyMeta[] {
-  return DIFFICULTY[difficulty].layout.slice(0, TOY.count).map((spawn, i) => ({
+function buildToys(): ToyMeta[] {
+  return buildPrizePile().map((spawn, i) => ({
     id: i,
     status: 'inBox' as const,
     spawn,
@@ -126,10 +136,11 @@ interface GameStore {
   coinHint: number
   slipFlash: { reason: SlipReason; at: number } | null
   progress: Progress
+  progressSaveFailed: boolean
   /** Recently unlocked achievement ids queued for the toast */
   achievementFlash: string | null
   photoMode: boolean
-  resultInfo: { result: 'success' | 'fail'; timeMs: number; bounced?: boolean; slipped?: boolean; slipReason?: SlipReason | null; pokemon?: ToyTypeKey } | null
+  resultInfo: { result: 'success' | 'fail'; timeMs: number; bounced?: boolean; slipped?: boolean; slipReason?: SlipReason | null; pokemon: ToyTypeKey[]; newPokemon: ToyTypeKey[] } | null
   overlay: Overlay
   loadError: string | null
   resetNonce: number
@@ -149,8 +160,8 @@ interface GameStore {
   setCameraDirection: (d: 0 | 1 | 2 | 3) => void
   startGrab: () => boolean
   insertCoin: () => boolean
-  finishRound: (result: 'success' | 'fail', timeMs: number, bounced?: boolean, slipped?: boolean, slipReason?: SlipReason | null, wonToyId?: number) => void
-  setToyStatus: (id: number, status: ToyMeta['status']) => void
+  finishRound: (outcome: RoundOutcome) => void
+  setToysStatus: (ids: readonly number[], status: ToyMeta['status']) => void
   playAgain: () => void
   closeResult: () => void
   restartGame: () => void
@@ -170,6 +181,9 @@ interface GameStore {
   closeOverlay: () => void
   updateSettings: (patch: Partial<Settings>) => void
   clearStats: () => void
+  exportPokedex: () => string
+  importPokedex: (backup: string) => 'saved' | 'unsaved' | 'invalid'
+  retryPokedexSave: () => boolean
   fatalError: (msg: string) => void
   retryFromError: () => void
 }
@@ -210,8 +224,6 @@ export function clearInterrupted(): void {
   if (w.pendingRefund) storageSet(STORAGE_KEYS.wallet, { ...w, pendingRefund: false })
 }
 
-const defaultProgress: Progress = { stars: 0, collection: {}, achievements: [] }
-
 interface AchievementCtx {
   result: 'success' | 'fail'
   timeMs: number
@@ -244,10 +256,6 @@ export const ACHIEVEMENTS: { id: string; check: (c: AchievementCtx) => boolean }
   },
 ]
 
-function persistProgress(p: Progress): void {
-  storageSet(STORAGE_KEYS.progress, p)
-}
-
 function persistCoins(coins: number): void {
   const w = storageGet(STORAGE_KEYS.wallet, { coins, lastBonusDay: localDay() })
   // A live coin transaction means the round economy is being settled normally,
@@ -263,7 +271,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   status: 'BOOT',
   statusBeforePause: 'READY',
   cameraDirection: 0,
-  toys: buildToys(storageGet(STORAGE_KEYS.settings, defaultSettings).difficulty),
+  toys: buildToys(),
   attempts: 0,
   successes: 0,
   coins: initialWallet.coins,
@@ -271,7 +279,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
   coinHint: 0,
   shakeUsed: false,
   slipFlash: null,
-  progress: storageGet(STORAGE_KEYS.progress, defaultProgress),
+  progress: loadProgress(),
+  progressSaveFailed: false,
   achievementFlash: null,
   photoMode: false,
   resultInfo: null,
@@ -336,8 +345,15 @@ export const useGameStore = create<GameStore>((set, get) => ({
     return true
   },
 
-  finishRound: (result, timeMs, bounced, slipped, slipReason, wonToyId) => {
-    const { stats, attempts, successes, coins, toys, progress, settings } = get()
+  finishRound: ({ timeMs, prizeIds, bounced, slipped, slipReason }) => {
+    const { status, stats, attempts, successes, coins, toys, progressSaveFailed, settings } = get()
+    if (status !== 'GRABBING') return
+    const prizes = new Map(toys.filter((toy) => toy.status === 'out').map((toy) => [toy.id, toy.type]))
+    const pokemon = [...new Set(prizeIds)].flatMap((id) => {
+      const type = prizes.get(id)
+      return type === undefined ? [] : [type]
+    })
+    const result = pokemon.length > 0 ? 'success' : 'fail'
     const record: RoundRecord = { result, timeMs, at: Date.now() }
     const nextStats: Stats = {
       attempts: stats.attempts + 1,
@@ -354,48 +370,41 @@ export const useGameStore = create<GameStore>((set, get) => ({
     // Reward coins on a win to encourage another round
     const nextCoins = result === 'success' ? coins + COIN.winReward : coins
     if (nextCoins !== coins) persistCoins(nextCoins)
-    // Duplicates count toward both the species total and the star tally.
-    let nextProgress = progress
-    let unlocked: string | null = null
-    const toyType = result === 'success' ? toys.find((t) => t.id === wonToyId)?.type : undefined
-    if (toyType) {
-      const collection = { ...progress.collection, [toyType]: (progress.collection[toyType] ?? 0) + 1 }
-      nextProgress = { ...progress, stars: progress.stars + TOY.stars, collection }
-    }
-    // Achievements
-    const ctx = {
+    const progress = loadProgress()
+    const newPokemon = [...new Set(pokemon)].filter((type) => !progress.collection[type])
+    const collection = { ...progress.collection }
+    for (const type of newPokemon) collection[type] = 1
+    const ctx: AchievementCtx = {
       result,
       timeMs,
       slipped: !!slipped,
       streak: result === 'success' ? currentStreak + 1 : 0,
       attemptsTotal: nextStats.attempts,
       successesTotal: nextStats.successes,
-      collection: nextProgress.collection,
+      collection,
       settings,
     }
     currentStreak = ctx.streak
-    for (const a of ACHIEVEMENTS) {
-      if (nextProgress.achievements.includes(a.id)) continue
-      if (a.check(ctx)) {
-        nextProgress = { ...nextProgress, achievements: [...nextProgress.achievements, a.id] }
-        unlocked = a.id
-      }
-    }
-    if (nextProgress !== progress) persistProgress(nextProgress)
+    const achievements = ACHIEVEMENTS.filter((a) => !progress.achievements.includes(a.id) && a.check(ctx)).map((a) => a.id)
+    const unlocked = achievements[achievements.length - 1]
+    const update = pokemon.length > 0 || achievements.length > 0
+      ? persistProgress({ kind: 'capture', pokemon, at: record.at, achievements })
+      : { progress, saved: !progressSaveFailed }
     set({
       status: 'RESULT',
-      resultInfo: { result, timeMs, bounced, slipped, slipReason, pokemon: toyType },
+      resultInfo: { result, timeMs, bounced, slipped, slipReason, pokemon, newPokemon },
       attempts: attempts + 1,
       successes: successes + (result === 'success' ? 1 : 0),
       coins: nextCoins,
       stats: nextStats,
-      progress: nextProgress,
+      progress: update.progress,
+      progressSaveFailed: !update.saved,
       ...(unlocked ? { achievementFlash: unlocked } : {}),
     })
   },
 
-  setToyStatus: (id, status) =>
-    set((st) => ({ toys: st.toys.map((t) => (t.id === id ? { ...t, status } : t)) })),
+  setToysStatus: (ids, status) =>
+    set((st) => ({ toys: st.toys.map((t) => ids.includes(t.id) && t.status !== status ? { ...t, status } : t) })),
 
   playAgain: () => {
     const { toys } = get()
@@ -408,11 +417,13 @@ export const useGameStore = create<GameStore>((set, get) => ({
     get().insertCoin()
   },
 
-  /** Close the result modal without paying: enter the unpaid state; pressing 'Insert' resumes play */
-  closeResult: () => set({ resultInfo: null, status: 'UNPAID' }),
+  closeResult: () => set(({ toys }) => ({
+    resultInfo: null,
+    status: remainingToys(toys) === 0 ? 'COMPLETED' : 'UNPAID',
+  })),
 
   restartGame: () => {
-    const { settings, coins } = get()
+    const { coins } = get()
     clearMovementInput()
     resetRoundRefs()
     // Coins live in the persistent wallet: restarting never resets them, only applies bankruptcy relief
@@ -422,7 +433,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       status: 'RESETTING',
       overlay: 'none',
       resultInfo: null,
-      toys: buildToys(settings.difficulty),
+      toys: buildToys(),
       attempts: 0,
       successes: 0,
       coins: nextCoins,
@@ -492,6 +503,26 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set({ stats: defaultStats, overlay: 'none' })
   },
 
+  exportPokedex: () => {
+    const progress = loadProgress()
+    set({ progress })
+    return exportProgress(progress)
+  },
+
+  importPokedex: (backup) => {
+    const imported = parseProgressBackup(backup)
+    if (!imported) return 'invalid'
+    const { progress, saved } = persistProgress({ kind: 'import', progress: imported })
+    set({ progress, progressSaveFailed: !saved })
+    return saved ? 'saved' : 'unsaved'
+  },
+
+  retryPokedexSave: () => {
+    const saved = retryProgressSave()
+    set({ progress: loadProgress(), progressSaveFailed: !saved })
+    return saved
+  },
+
   fatalError: (msg) => {
     clearMovementInput()
     set({ status: 'ERROR', errorMessage: msg })
@@ -500,6 +531,19 @@ export const useGameStore = create<GameStore>((set, get) => ({
   retryFromError: () =>
     set((st) => ({ status: 'LOADING', errorMessage: null, resetNonce: st.resetNonce + 1 })),
 }))
+
+if (typeof window !== 'undefined') {
+  const syncProgress = ({ key, storageArea }: StorageEvent) => {
+    if (!storageArea || !isProgressStorageKey(key)) return
+    try {
+      if (storageArea === window.localStorage) useGameStore.setState({ progress: loadProgress() })
+    } catch {
+      // The browser can block access to localStorage after the event is queued.
+    }
+  }
+  window.addEventListener('storage', syncProgress)
+  import.meta.hot?.dispose(() => window.removeEventListener('storage', syncProgress))
+}
 
 export function remainingToys(toys: ToyMeta[]): number {
   return toys.filter((t) => t.status === 'inBox').length

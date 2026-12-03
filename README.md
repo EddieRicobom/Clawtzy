@@ -1,18 +1,16 @@
-# Claw Machine 3D
+# Clawtzy
 
 ## Pokémon fan adaptation
 
-This project is based on [Claw Machine 3D](https://github.com/neciszhang/claw3d) by Necis, whose MIT license is preserved in `LICENSE`. It includes 50 Pokémon models and textures from [Cobblemon](https://cobblemon.com/) 1.8.4F, by the Cobblemon Team and contributors. These art assets are licensed under [CC BY-NC 3.0](https://creativecommons.org/licenses/by-nc/3.0/); see `public/cobblemon/credits.json` for source and original license paths, and `public/cobblemon/LICENSE-CC-BY-NC-3.0.txt` for the license. The files were copied and renamed for use in this project; their visual presentation is adapted for the web. Pokémon and related marks belong to their respective owners. This is an unofficial, non-commercial fan project.
+This unofficial fan adaptation is based on [Claw Machine 3D](https://github.com/neciszhang/claw3d) by Necis, whose MIT license is preserved in `LICENSE`. The catalogue, prize models, textures and animation files come from the [official Cobblemon 1.8.4F release](https://modrinth.com/mod/cobblemon/version/PdOzYHKU), by the Cobblemon Team and contributors. The web game serves these resources locally. All 1,025 species can be drawn. There are 905 species with their own models and 120 that use the mod's substitute doll. The Pokédex plays supported idle tracks and honors the system's reduced-motion setting.
+
+Original asset bytes, paths and notices are preserved under `public/cobblemon/jar/`. See `public/cobblemon/credits.json` and the [Cobblemon asset license](https://gitlab.com/cable-mc/cobblemon-assets/-/blob/master/LICENSE). For a fresh extraction, run `python scripts/import_cobblemon.py`, or pass `--jar PATH` to reuse the pinned download.
 
 A fully client-side 3D claw machine game built with **React 19 + Three.js + Rapier physics**. Aim with the joystick and minimap, drop the claw, and pray your grip holds — the toy can slip mid-carry just like a real arcade machine. Coins, toy collection, achievements, and progress all persist locally; no server required.
 
 ## Live Preview
 
-> https://neciszhang.github.io/claw3d/
-
-## Screenshot
-
-![Claw Machine 3D Gameplay](screenshot/20260807172320.jpg)
+[Play Clawtzy on GitHub Pages](https://eddiericobom.github.io/Clawtzy/)
 
 ## Gameplay
 
@@ -26,14 +24,15 @@ A fully client-side 3D claw machine game built with **React 19 + Three.js + Rapi
 
 ### Core experience
 - Real rigid-body simulation (Rapier): toy collision, stacking, swinging, slipping
-- Aim assist: floor projection ring that turns gold over a catchable toy (toggleable)
+- Aim assist and minimap mark the likely target and distinguish centered and edge grabs
 - Slip reasons surfaced to the player: off-center grab / moved too fast / weak grip
 - Catch / slip / drop-in feedback: claw jolt & bite pause, camera shake & callouts, coin fly-in
 - Fast failure recovery: accelerated recall on a miss, skip button, shortened coin animation on replays
 
 ### Content & progression (all localStorage, no backend)
-- **5 toy variants across 3 rarity tiers** (common / rare / hidden) with distinct color, size, weight, and slip factor
-- **Collection album** with owned counts and hidden-toy teasers
+- **1,025 Pokémon species** available in the draw
+- **Pokédex** with search, capture counts, and a rotatable 3D viewer
+- Capture goals, multi-grab reveals, and Pokédex backup export and import
 - **9 achievements** (first catch, one-shot, 3-streak, lucky roll, no-minimap win…)
 - Persistent coin wallet with **daily login bonus**, win rewards, and bankruptcy relief
 - Local stats: attempts, wins, fastest time, recent rounds
@@ -84,7 +83,9 @@ npm run preview    # preview the dist build
 
 ## Deployment
 
-Pushing to `main` triggers `.github/workflows/deploy.yml`, which builds and publishes to GitHub Pages. `vite.config.ts` sets `base: '/claw3d/'` for production; adjust `repoName` if you fork under a different repository name.
+Pushing to `main` runs the checks and publishes to GitHub Pages. The workflow reads the URL path from Pages. A local production build uses `/Clawtzy/` by default.
+
+The Pokédex is saved in each browser for the address where you play. To move your collection from localhost to GitHub Pages, export your backup from the local Pokédex and import it on the live site.
 
 ## Project Structure
 

@@ -3,8 +3,7 @@ import { useGLTF, useAnimations } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { BallCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier'
 import * as THREE from 'three'
-import { ASSETS, CLAW, DIFFICULTY } from '../config/gameConfig'
-import { useGameStore } from '../store/gameStore'
+import { ASSETS, CLAW } from '../config/gameConfig'
 import { refs } from '../store/refs'
 
 const RAIL_Y = 1.97
@@ -28,7 +27,6 @@ export function Claw() {
   const sensors = useRef<(RapierRigidBody | null)[]>([null, null, null])
   const { scene, animations } = useGLTF(ASSETS.claw.webp)
   const { actions, mixer } = useAnimations(animations, group)
-  const sensorRadius = useGameStore((s) => DIFFICULTY[s.settings.difficulty].sensorRadius)
 
   const model = useMemo(() => {
     scene.traverse((o: any) => {
@@ -76,7 +74,7 @@ export function Claw() {
     // Catch jolt: brief decaying jitter right after a successful judge
     const je = performance.now() - refs.clawShakeAt
     if (refs.clawShakeAt > 0 && je < 220) {
-      const amp = 0.012 * (1 - je / 220)
+      const amp = 0.005 * (1 - je / 220)
       g.position.x += Math.sin(je * 0.16) * amp
       g.position.y += Math.sin(je * 0.23 + 1.3) * amp
     }
@@ -97,7 +95,7 @@ export function Claw() {
       rod.current.scale.y = span / 0.082
     }
     if (topBox.current) {
-      topBox.current.position.y = CLAW.restY - clawPos.y
+      topBox.current.position.y = CLAW.gantryMountY - clawPos.y
     }
     if (crossBar.current) {
       crossBar.current.position.z = clawPos.z
@@ -134,7 +132,7 @@ export function Claw() {
         })
       }
     }
-  })
+  }, -1)
 
   return (
     <>
@@ -188,21 +186,15 @@ export function Claw() {
           }}
           position={[Math.cos((i * Math.PI * 2) / 3) * CLAW.sensorRing, CLAW.restY, Math.sin((i * Math.PI * 2) / 3) * CLAW.sensorRing]}
         >
-          {/* Solid prong bodies: tip + finger segments physically push toys while closing (ported from the legacy convex-prong feel) */}
-          <BallCollider args={[0.055]} />
-          <BallCollider args={[0.045]} position={[0, 0.085, 0]} />
+          {/* The same solid tip used to push toys is used when measuring a grip. */}
           <BallCollider
-            args={[sensorRadius]}
-            sensor
-            onIntersectionEnter={({ other }) => {
-              const toyId = (other.rigidBody?.userData as { toyId?: number } | undefined)?.toyId
-              if (toyId != null) refs.clawHits[i].add(toyId)
-            }}
-            onIntersectionExit={({ other }) => {
-              const toyId = (other.rigidBody?.userData as { toyId?: number } | undefined)?.toyId
-              if (toyId != null) refs.clawHits[i].delete(toyId)
+            args={[0.033]}
+            friction={0.8}
+            ref={(tip) => {
+              refs.clawTips[i] = tip
             }}
           />
+          <BallCollider args={[0.025]} position={[0, 0.057, 0]} friction={0.72} />
         </RigidBody>
       ))}
     </>

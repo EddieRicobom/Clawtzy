@@ -1,0 +1,1 @@
+{"portraitScale":1.51,"portraitTranslation":[-0.01,-0.14,0],"poses":{"everything":{"animations":["q.bedrock('spoink', 'ground_idle')"],"poseTypes":["STAND","WALK","NONE","PORTRAIT","PROFILE"],"quirks":["q.bedrock_quirk('spoink', 'blink')"]}},"profileScale":0.54,"profileTranslation":[0,1,0],"rootBone":"spoink"}

@@ -1,6 +1,6 @@
 import { useGameStore } from '../store/gameStore'
 
-type SfxName = 'click' | 'coin' | 'descend' | 'close' | 'success' | 'fail' | 'drop' | 'slip'
+type SfxName = 'click' | 'coin' | 'descend' | 'close' | 'grip' | 'success' | 'multiCatch' | 'fail' | 'drop' | 'slip'
 
 class SoundManager {
   private ctx: AudioContext | null = null
@@ -83,10 +83,22 @@ class SoundManager {
         this.noise(0.25, 0.1)
         this.tone(160, 0.2, { type: 'square', gain: 0.05, delay: 0.05 })
         break
+      case 'grip':
+        this.noise(0.065, 0.075)
+        this.tone(240, 0.11, { type: 'triangle', gain: 0.095, slideTo: 128 })
+        this.tone(92, 0.13, { gain: 0.075, delay: 0.045 })
+        break
       case 'success':
         this.tone(523, 0.16, { gain: 0.12 })
         this.tone(659, 0.16, { gain: 0.12, delay: 0.14 })
         this.tone(784, 0.3, { gain: 0.14, delay: 0.28 })
+        break
+      case 'multiCatch':
+        this.tone(523, 0.14, { type: 'triangle', gain: 0.12 })
+        this.tone(659, 0.14, { type: 'triangle', gain: 0.12, delay: 0.09 })
+        this.tone(784, 0.16, { type: 'triangle', gain: 0.12, delay: 0.18 })
+        this.tone(1047, 0.33, { type: 'triangle', gain: 0.13, delay: 0.30 })
+        this.tone(784, 0.26, { gain: 0.07, delay: 0.30 })
         break
       case 'fail':
         this.tone(330, 0.22, { type: 'triangle', gain: 0.1 })

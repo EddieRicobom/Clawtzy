@@ -34,6 +34,19 @@ const BLIT_FRAG = /* glsl */ `
 `
 
 const MINIMAP_RT_SIZE = 320
+const AIM_MARKER_Y = 1.45
+
+function makeAimOverlay() {
+  const scene = new THREE.Scene()
+  const ringMaterial = new THREE.MeshBasicMaterial({ depthTest: false, depthWrite: false, toneMapped: false })
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.12, 0.155, 40), ringMaterial)
+  ring.rotation.x = -Math.PI / 2
+  const center = new THREE.Mesh(new THREE.CircleGeometry(0.058, 24), ringMaterial)
+  const edge = new THREE.Mesh(new THREE.RingGeometry(0.038, 0.077, 4), ringMaterial)
+  for (const marker of [center, edge]) marker.rotation.x = -Math.PI / 2
+  scene.add(ring, center, edge)
+  return { scene, ring, center, edge }
+}
 
 /**
  * Takes over the render loop: full-screen main camera render + orthographic top-down minimap.
@@ -62,12 +75,20 @@ export function MinimapRenderer() {
       depthTest: false,
       depthWrite: false,
     })
-    blitScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat))
-    return { scene: blitScene, cam }
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat)
+    blitScene.add(mesh)
+    return { scene: blitScene, cam, mesh }
   }, [rt])
+  const aim = useMemo(makeAimOverlay, [])
   const frame = useRef(0)
   const minimapOn = useGameStore((s) => s.settings.minimap)
   useEffect(() => () => rt.dispose(), [rt])
+  useEffect(() => () => {
+    blit.mesh.geometry.dispose()
+    blit.mesh.material.dispose()
+    aim.ring.material.dispose()
+    for (const marker of [aim.ring, aim.center, aim.edge]) marker.geometry.dispose()
+  }, [aim, blit])
 
   useFrame(() => {
     gl.autoClear = true
@@ -117,6 +138,19 @@ export function MinimapRenderer() {
     gl.setScissor(px, py, mmSize, mmSize)
     gl.setViewport(px, py, mmSize, mmSize)
     gl.render(blit.scene, blit.cam)
+    if (refs.aimVisible) {
+      const { x, z } = refs.clawPos
+      const target = refs.aimTarget
+      aim.ring.position.set(x, AIM_MARKER_Y, z)
+      aim.ring.material.color.set(target?.zone === 'center' ? '#91f7bc' : target ? '#ffd257' : '#9fd8ff')
+      aim.center.visible = target?.zone === 'center'
+      aim.edge.visible = target?.zone === 'edge'
+      if (target) {
+        const marker = target.zone === 'center' ? aim.center : aim.edge
+        marker.position.set(target.x, AIM_MARKER_Y, target.z)
+      }
+      gl.render(aim.scene, orthoCam)
+    }
     gl.setScissorTest(false)
     gl.autoClear = true
   }, 1)

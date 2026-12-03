@@ -26,8 +26,8 @@ export const PHYSICS = {
 export const CLAW = {
   boundsX: [-0.6, 0.58] as [number, number],
   boundsZ: [-0.63, 0.6] as [number, number],
-  restY: 0.95,
-  bottomY: 0.0,
+  restY: 1.08,
+  bottomY: -0.10,
   homeX: 0,
   homeZ: 0,
   exitX: 0.49,
@@ -36,10 +36,12 @@ export const CLAW = {
   minSpeedFactor: 0.25,
   // Rod top snap height (inside the fixed gantry, world coordinates)
   rodTopY: 1.95,
+  gantryMountY: 0.95,
   // Three-prong sensor: radius and height around the claw center (relative to claw group origin)
   sensorRing: 0.2,
   sensorRingClosed: 0.055,
   sensorHeight: 0.07,
+  heldOffsetY: 0.095,
 }
 
 export const COIN = {
@@ -50,10 +52,8 @@ export const COIN = {
 
 /** Grip & slip: player actions influence the outcome (aim accuracy, movement speed, difficulty) */
 export const GRIP = {
-  base: 0.1, // weak-grip probability floor even with a perfect grab
-  eccentric: 0.5, // extra slip probability scaled by aim eccentricity (0..1)
-  swingThreshold: 0.05, // swing amplitude above which fast movement adds slip hazard
-  swingHazard: 4.0, // hazard rate per second per unit of swing above the threshold
+  swingThreshold: 0.045,
+  slipDistance: 0.075,
   difficultyFactor: { easy: 0.7, normal: 1.0, hard: 1.35 } as Record<Difficulty, number>,
   pityAfter: 2, // after N consecutive slips the grip locks and the next catch holds (payout cycle)
 }
@@ -62,10 +62,12 @@ export const TIMING = {
   coinDuration: 950,
   descendDuration: 2000,
   closeDuration: 1000,
+  gripHoldDuration: 200,
   ascendDuration: 2000,
   moveExitDuration: 1400,
   releaseDuration: 900,
   settleDuration: 4000,
+  slipSettleDuration: 1200,
   returnDuration: 1700,
   failAscendDuration: 900, // accelerated recall when nothing was caught
   failReturnDuration: 900, // faster home return after a failed round
@@ -88,8 +90,7 @@ export const RENDER = {
 
 export const TOY = {
   radius: 0.175,
-  count: 10,
-  density: 1,
+  mass: 0.022,
   stars: 2,
 }
 
@@ -109,27 +110,13 @@ export function rollToyType(rand: () => number = Math.random): ToyTypeDef {
 export interface DifficultyPreset {
   label: string
   speedFactor: number
-  sensorRadius: number
-  layout: [number, number][]
+  gripReach: number
 }
 
-const sparse: [number, number][] = [
-  [0, 0.05], [-0.42, -0.1], [0.42, -0.1], [-0.2, -0.45],
-  [0.2, -0.45], [0, -0.25], [-0.45, 0.28], [0.35, 0.22],
-]
-const normal: [number, number][] = [
-  [0, 0], [-0.4, 0.15], [0.4, 0.05], [-0.55, -0.25], [0.55, -0.3],
-  [-0.2, -0.35], [0.2, -0.5], [0, 0.35], [-0.5, 0.45], [0.45, -0.55],
-]
-const dense: [number, number][] = [
-  [-0.6, 0.45], [-0.62, 0.1], [-0.6, -0.25], [-0.58, -0.58], [-0.25, -0.6],
-  [0.15, -0.6], [0.55, -0.58], [0.6, -0.2], [0.28, -0.35], [-0.28, -0.4],
-]
-
 export const DIFFICULTY: Record<Difficulty, DifficultyPreset> = {
-  easy: { label: 'Easy', speedFactor: 0.8, sensorRadius: 0.085, layout: sparse },
-  normal: { label: 'Normal', speedFactor: 1.0, sensorRadius: 0.06, layout: normal },
-  hard: { label: 'Hard', speedFactor: 1.2, sensorRadius: 0.042, layout: dense },
+  easy: { label: 'Easy', speedFactor: 0.8, gripReach: 0.045 },
+  normal: { label: 'Normal', speedFactor: 1.0, gripReach: 0.035 },
+  hard: { label: 'Hard', speedFactor: 1.2, gripReach: 0.025 },
 }
 
 export const STORAGE_KEYS = {

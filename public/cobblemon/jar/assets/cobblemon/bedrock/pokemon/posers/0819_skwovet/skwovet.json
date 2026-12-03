@@ -1,0 +1,1 @@
+{"portraitScale":1.64,"portraitTranslation":[-0.22,-0.03,0],"poses":{"standing":{"animations":["q.bedrock('skwovet', 'ground_idle')"],"poseTypes":["STAND","NONE","FLOAT","PORTRAIT","PROFILE"]},"walking":{"animations":["q.bedrock('skwovet', 'ground_walk')"],"poseTypes":["WALK","SWIM"]}},"profileScale":0.54,"profileTranslation":[0.01,0.93,0],"rootBone":"skwovet"}

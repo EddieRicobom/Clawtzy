@@ -26,6 +26,11 @@ export function useKeyboard() {
         return // Let the button handle Enter/Space itself
       }
       const store = useGameStore.getState()
+      if (store.overlay === 'album' && e.code !== 'Escape') {
+        pressed.clear()
+        syncVector()
+        return
+      }
       if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'KeyW', 'KeyS'].includes(e.code)) {
         e.preventDefault()
         pressed.add(e.code)

@@ -51,7 +51,6 @@ export default function App() {
   const photoMode = useGameStore((s) => s.photoMode)
   const leftHanded = useGameStore((s) => s.settings.leftHanded)
   useEffect(() => {
-    document.title = language === 'zh' ? '3D 娃娃机' : '3D Claw Machine'
     document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en'
   }, [language])
 
@@ -124,7 +123,7 @@ export default function App() {
         <Canvas
           key={canvasKey}
           className="game-canvas"
-          shadows={quality === 'high'}
+          shadows={quality === 'high' ? 'percentage' : false}
           dpr={quality === 'high' ? Math.min(window.devicePixelRatio, RENDER.maxDpr) : RENDER.lowDpr}
           camera={{
             position: [0, 1.7, RENDER.cameraRadius],

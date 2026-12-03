@@ -1,0 +1,2 @@
+# Preserve the original bytes of files extracted from the Cobblemon JAR.
+/public/cobblemon/jar/** -text

@@ -12,6 +12,7 @@ import { MinimapRenderer } from './MinimapRenderer'
 import { PerfMonitor, Stage } from './Stage'
 import { Toys, toyRegistry } from './Toys'
 import { AimAssist } from './AimAssist'
+import { ChuteLight } from './ChuteLight'
 
 /** Notify the state machine once all 3D assets are loaded (Suspense resolved) */
 function LoadedSignal() {
@@ -44,6 +45,7 @@ function ResetHandler() {
 function ShadowController() {
   const lastActive = useRef(performance.now())
   useFrame(({ gl }) => {
+    if (!gl.shadowMap.enabled) return
     const status = useGameStore.getState().status
     let active =
       status === 'GRABBING' || status === 'MOVING' || status === 'RESETTING' || status === 'LOADING'
@@ -75,22 +77,21 @@ export function Scene() {
     <>
       <color attach="background" args={['#150d2e']} />
       <fog attach="fog" args={['#0c0722', 13, 30]} />
-      {/* Hemisphere covers the ambient term too (fewer lights = cheaper fragments) */}
-      <hemisphereLight args={['#cfd8ff', '#3a2a55', 2.0]} />
+      <hemisphereLight args={['#dae4ff', '#403052', 1.35]} />
       <directionalLight
-        position={[2.5, 4, 2]}
-        intensity={2.2}
+        position={[1.1, 5.1, 0.95]}
+        color="#fff1df"
+        intensity={2.65}
         castShadow={quality === 'high'}
         shadow-mapSize={[512, 512]}
-        shadow-camera-left={-2}
-        shadow-camera-right={2}
-        shadow-camera-top={3}
-        shadow-camera-bottom={-2.2}
-        shadow-camera-near={1}
-        shadow-camera-far={12}
-      />
-      {/* Single interior fill light (was 3 point lights) */}
-      <pointLight position={[0, 1.4, 0.4]} intensity={3.2} distance={6} />
+        shadow-bias={-0.00025}
+        shadow-normalBias={0.012}
+        shadow-radius={2}
+      >
+        {/* Fit the shadow map to the claw, prize bed, and chute. */}
+        <orthographicCamera attach="shadow-camera" args={[-1.5, 1.5, 1.9, -1.55, 2.55, 6.4]} />
+      </directionalLight>
+      <pointLight position={[-0.4, 1.55, 0.55]} color="#b9d2ff" intensity={1.8} distance={3.5} />
       <Stage />
       <PerfMonitor />
       <ShadowController />
@@ -105,10 +106,11 @@ export function Scene() {
         <Toys />
         <Claw />
         <GrabController />
+        <AimAssist />
       </Physics>
 
-      <AimAssist />
       <LoadedSignal />
+      <ChuteLight />
       <ResetHandler />
       <CameraRig />
       <MinimapRenderer />

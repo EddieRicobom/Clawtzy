@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Sparkles, Stars } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { useGameStore } from '../store/gameStore'
 import { refs } from '../store/refs'
 
-const COMET_COUNT = 10
+const COMET_COUNT = 2
 const COMET_TINTS = ['#fff3d8', '#ffd8a8', '#d8ecff', '#ffd2e2']
 
 function makeCometTexture(): THREE.CanvasTexture {
@@ -40,7 +40,7 @@ function Comets() {
         pos: new THREE.Vector3(),
         vel: new THREE.Vector3(),
         active: false,
-        wait: Math.random() * 4,
+        wait: 8 + Math.random() * 20,
       })),
     [],
   )
@@ -60,8 +60,8 @@ function Comets() {
           const R = 24 + Math.random() * 8
           p.pos.set(Math.cos(theta) * R, 7 + Math.random() * 6, Math.sin(theta) * R)
           // Tangential + downward → streaks diagonally from any viewing angle
-          const sh = 4 + Math.random() * 3
-          const sv = 2.6 + Math.random() * 1.6
+          const sh = 0.5 + Math.random() * 0.3
+          const sv = 0.3 + Math.random() * 0.2
           p.vel.set(Math.sin(theta) * sh, -sv, -Math.cos(theta) * sh)
           dirNorm.copy(p.vel).normalize()
           g.quaternion.setFromUnitVectors(up, dirNorm)
@@ -73,7 +73,7 @@ function Comets() {
       // Sink below the horizon (occluded by the floor) before recycling
       if (p.pos.y < -6) {
         p.active = false
-        p.wait = 0.5 + Math.random() * 2.5
+        p.wait = 20 + Math.random() * 30
         g.visible = false
         continue
       }
@@ -241,7 +241,7 @@ const PASS_FRAG = /* glsl */ `
 `
 
 /** Phantom floor: raymarch to a low-res off-screen texture (~1/20 fragment count), refresh every other frame and map back to the floor disc */
-function PhantomFloor() {
+function PhantomFloor({ reducedMotion }: { reducedMotion: boolean }) {
   const quality = useGameStore((st) => st.settings.quality)
   const size = quality === 'high' ? 512 : 320
   const rt = useMemo(() => {
@@ -263,18 +263,15 @@ function PhantomFloor() {
   const passUniforms = useMemo(() => ({ uMap: { value: rt.texture } }), [rt])
   const simT = useRef(0)
   const frame = useRef(0)
-  useEffect(() => () => rt.dispose(), [rt])
+  useEffect(() => {
+    frame.current = 0
+    return () => rt.dispose()
+  }, [rt])
   useFrame(({ gl }, delta) => {
-    // Slow flow normally; briefly accelerate on a successful grab, then smoothly settle back
-    let speed = 0.35
-    if (refs.successPulseAt > 0) {
-      const e = (performance.now() - refs.successPulseAt) / 1000
-      if (e < 5) speed += 2.1 * Math.exp(-e * 1.1)
-    }
-    simT.current += Math.min(delta, 0.05) * speed
-    // Slow flow only needs every-other-frame refresh, halving raymarch cost
+    // Keep the floor nearly still and render a single static frame for reduced motion.
+    if (!reducedMotion) simT.current += Math.min(delta, 0.05) * 0.025
     frame.current++
-    if (frame.current % 2 === 0) {
+    if (frame.current === 1 || (!reducedMotion && frame.current % 3 === 0)) {
       quad.mat.uniforms.uTime.value = simT.current
       const prev = gl.getRenderTarget()
       gl.setRenderTarget(rt)
@@ -309,7 +306,7 @@ const AURORA_QUAD_FRAG_HEAD = /* glsl */ `
  * per pixel over most of the screen at dpr 1.5). Render it into a small equirect
  * render target every 3rd frame and let the dome simply sample the texture.
  */
-function AuroraDome() {
+function AuroraDome({ reducedMotion }: { reducedMotion: boolean }) {
   const rt = useMemo(
     () => new THREE.WebGLRenderTarget(512, 256, { depthBuffer: false, stencilBuffer: false }),
     [],
@@ -340,12 +337,16 @@ function AuroraDome() {
   }, [])
   const passUniforms = useMemo(() => ({ uMap: { value: rt.texture } }), [rt])
   const frame = useRef(0)
-  useEffect(() => () => rt.dispose(), [rt])
-  useFrame(({ gl, clock }) => {
-    // Aurora drifts slowly; refreshing every 3rd frame is imperceptible
+  useEffect(() => {
+    frame.current = 0
+    return () => rt.dispose()
+  }, [rt])
+  const simT = useRef(0)
+  useFrame(({ gl }, delta) => {
+    if (!reducedMotion) simT.current += Math.min(delta, 0.05) * 0.15
     frame.current++
-    if (frame.current % 3 !== 0) return
-    quad.mat.uniforms.uTime.value = clock.elapsedTime
+    if (frame.current !== 1 && (reducedMotion || frame.current % 3 !== 0)) return
+    quad.mat.uniforms.uTime.value = simT.current
     const prev = gl.getRenderTarget()
     gl.setRenderTarget(rt)
     gl.render(quad.scene, quad.cam)
@@ -438,6 +439,16 @@ function makeGlowTexture(color: string): THREE.CanvasTexture {
 /** Gradient sky dome + neon grid floor + stage base + floating neon decorations for an arcade ambiance */
 export function Stage() {
   const quality = useGameStore((s) => s.settings.quality)
+  const [reducedMotion, setReducedMotion] = useState(
+    () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
+  )
+  useEffect(() => {
+    const media = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+    if (!media) return
+    const update = () => setReducedMotion(media.matches)
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
 
   const domeTexture = useMemo(() => {
     const c = document.createElement('canvas')
@@ -471,7 +482,7 @@ export function Stage() {
     >
       {/* Sky dome: offscreen aurora render target on high quality, static gradient on smooth */}
       {quality === 'high' ? (
-        <AuroraDome />
+        <AuroraDome reducedMotion={reducedMotion} />
       ) : (
         <mesh>
           <sphereGeometry args={[32, 32, 16]} />
@@ -491,7 +502,7 @@ export function Stage() {
         <meshBasicMaterial color="#0a0620" fog={false} toneMapped={false} />
       </mesh>
 
-      <PhantomFloor />
+      <PhantomFloor reducedMotion={reducedMotion} />
 
       {/* Glow behind the cabinet */}
       <sprite position={[0, 0.6, -3.2]} scale={[10, 6, 1]}>
@@ -524,20 +535,20 @@ export function Stage() {
         target-position={[0, 0, 0.2]}
       />
 
-      <Comets />
+      {!reducedMotion && <Comets />}
 
       {quality === 'high' && (
         <>
-          <Stars radius={26} depth={12} count={1800} factor={2.2} fade speed={0.5} />
-          <Sparkles
-            count={70}
+          <Stars radius={26} depth={12} count={900} factor={1.5} fade speed={reducedMotion ? 0 : 0.05} />
+          {!reducedMotion && <Sparkles
+            count={25}
             scale={[9, 5, 9]}
             position={[0, 1.2, 0]}
             size={2.4}
-            speed={0.35}
-            opacity={0.55}
+            speed={0.05}
+            opacity={0.3}
             color="#9db4ff"
-          />
+          />}
         </>
       )}
     </group>

@@ -1,0 +1,48 @@
+.catch-goals {
+  margin-bottom: 12px;
+  border: 1px solid #7968aa;
+  border-radius: 10px;
+  padding: 8px 12px;
+  background: #261747;
+}
+
+.catch-goals h3 {
+  margin: 0 0 4px;
+  font-size: 0.95rem;
+}
+
+.catch-goals ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #e4d8f8;
+  font-size: 0.85rem;
+}
+
+.catch-goals li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.catch-goals li > :last-child {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.catch-goal-complete {
+  color: #ffd257;
+}
+
+.catch-goal-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

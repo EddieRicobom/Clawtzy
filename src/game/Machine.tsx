@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useGLTF } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { RigidBody, CuboidCollider } from '@react-three/rapier'
@@ -7,6 +7,7 @@ import { ASSETS, PHYSICS } from '../config/gameConfig'
 import { refs } from '../store/refs'
 import { useGameStore } from '../store/gameStore'
 import { supportsWebP } from '../utils/capabilities'
+import { CabinetSkin } from './CabinetSkin'
 
 export function boxModelUrl(): string {
   return supportsWebP() ? ASSETS.box.webp : ASSETS.box.fallback
@@ -24,18 +25,29 @@ export function Machine() {
   const btnBaseY = useRef(0)
   const coin = useRef<THREE.Mesh>(null)
 
-  const model = useMemo(() => {
-    scene.traverse((o: any) => {
-      if (o.isMesh) {
-        o.castShadow = false
-        o.receiveShadow = true
-      }
+  const { model, shellMaterials } = useMemo(() => {
+    const model = scene.clone(true)
+    const body = new THREE.MeshStandardMaterial({ color: '#a7a49b', roughness: 0.62, metalness: 0.08 })
+    const floor = new THREE.MeshStandardMaterial({ color: '#515448', roughness: 0.88 })
+    const button = new THREE.MeshStandardMaterial({ color: '#9e2357', roughness: 0.42 })
+    const stick = new THREE.MeshStandardMaterial({ color: '#34294c', roughness: 0.46 })
+    model.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) return
+      if (object.name === 'body') object.material = body
+      if (object.name === 'dimian') object.material = floor
+      if (object.name === 'btn' || object.name === 'btn.001') object.material = button
+      if (object.name === 'hand') object.material = stick
+      const materials = Array.isArray(object.material) ? object.material : [object.material]
+      object.castShadow = false
+      // The roof and side glass should stay clear when a prize passes behind them.
+      object.receiveShadow = materials.some((material) => !material.transparent)
     })
-    hand.current = scene.getObjectByName('hand') ?? null
-    btn.current = scene.getObjectByName('btn') ?? null
+    hand.current = model.getObjectByName('hand') ?? null
+    btn.current = model.getObjectByName('btn') ?? null
     if (btn.current) btnBaseY.current = btn.current.position.y
-    return scene
+    return { model, shellMaterials: [body, floor, button, stick] }
   }, [scene])
+  useEffect(() => () => shellMaterials.forEach((material) => material.dispose()), [shellMaterials])
 
   useFrame((_, delta) => {
     const damp = 1 - Math.exp(-12 * delta)
@@ -96,6 +108,7 @@ export function Machine() {
   return (
     <>
       <primitive object={model} />
+      <CabinetSkin />
       {/* Coin slot: golden panel over the model's coin-slot texture + vertical coin slit */}
       <mesh position={[COIN_SLOT.x, COIN_SLOT.y, COIN_SLOT.z]}>
         <boxGeometry args={[0.1, 0.22, 0.014]} />

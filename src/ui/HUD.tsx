@@ -203,9 +203,17 @@ export function HUD() {
       {settings.minimap && (
         <div
           className="minimap-frame"
+          role="img"
           aria-label={t.hud.minimapAria}
           style={{ width: mm.size, height: mm.size, top: mm.top, right: mm.right }}
-        />
+        >
+          {settings.aimAssist && (
+            <div className="minimap-legend" aria-hidden="true">
+              <span><i />{t.hud.aimCenter}</span>
+              <span><i />{t.hud.aimEdge}</span>
+            </div>
+          )}
+        </div>
       )}
     </>
   )

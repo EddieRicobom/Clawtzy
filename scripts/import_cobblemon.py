@@ -1,11 +1,10 @@
-"""Import the 50 Cobblemon models used by the game from the pinned Modrinth JAR."""
+"""Extract Pokémon assets from the pinned official Cobblemon release."""
 
 import argparse
+from collections import defaultdict
 import hashlib
 import json
-import random
-import re
-import struct
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path, PurePosixPath
@@ -14,20 +13,26 @@ from zipfile import ZipFile
 
 VERSION = "1.8.4F"
 SOURCE = "https://modrinth.com/mod/cobblemon/version/PdOzYHKU"
-DOWNLOAD = (
-    "https://cdn.modrinth.com/data/MdwFAVRL/versions/PdOzYHKU/"
-    "Cobblemon-fabric-1.8.4%2B1.21.1.jar"
-)
+JAR_NAME = "Cobblemon-fabric-1.8.4+1.21.1.jar"
+DOWNLOAD = "https://cdn.modrinth.com/data/MdwFAVRL/versions/PdOzYHKU/Cobblemon-fabric-1.8.4%2B1.21.1.jar"
 SHA512 = (
     "8ba3bc7eb0bb6d52309ca339dfc9fb11adcffebe36d183e0a8df7c8e741edbcbc436"
     "c60cc877fd2b42aa224670825cf4f55946676b58ecf0e998f9feae2173c2"
 )
 ASSETS = "assets/cobblemon/"
 BEDROCK = ASSETS + "bedrock/pokemon/"
+GENERIC = ASSETS + "bedrock/generic/"
 SPECIES = "data/cobblemon/species/"
-LICENSE_URL = "https://creativecommons.org/licenses/by-nc/3.0/"
-SEED = 20261203
-COUNT = 50
+SUBSTITUTE_MODEL = GENERIC + "models/substitute.geo.json"
+SUBSTITUTE_TEXTURE = ASSETS + "textures/pokemon/substitute.png"
+SUBSTITUTE_ANIMATION = GENERIC + "animations/substitute.animation.json"
+# Keep identifiers used by existing browser saves, even where Cobblemon uses a different spelling.
+LEGACY_IDS = {key.replace("-", ""): key for key in """
+    ho-oh hakamo-o jangmo-o kommo-o tapu-bulu tapu-fini tapu-koko tapu-lele type-null mr-rime
+    brute-bonnet chien-pao chi-yu flutter-mane gouging-fire great-tusk iron-boulder iron-bundle
+    iron-crown iron-hands iron-jugulis iron-leaves iron-moth iron-thorns iron-treads iron-valiant
+    raging-bolt roaring-moon sandy-shocks scream-tail slither-wing ting-lu walking-wake wo-chien
+""".split()}
 
 
 def read_json(jar, path):
@@ -35,97 +40,107 @@ def read_json(jar, path):
 
 
 def write_json(path, value):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
-def cobblemon_path(reference, relative_to, suffix=""):
-    if isinstance(reference, str) and reference.startswith("cobblemon:"):
-        return relative_to + reference.removeprefix("cobblemon:") + suffix
-    return ""
+def public_path(path):
+    return "cobblemon/jar/" + path
 
 
-def matching_texture(jar, path, size):
-    try:
-        with jar.open(path) as texture:
-            header = texture.read(24)
-    except KeyError:
-        return False
+def resource_id(reference):
+    return reference.removeprefix("cobblemon:")
+
+
+def texture_file(reference):
+    # Animated texture frames are preserved. The prize shows the first frame.
+    if isinstance(reference, dict):
+        reference = reference["frames"][0]
+    return ASSETS + resource_id(reference)
+
+
+def references_for(jar, files):
+    models = {
+        PurePosixPath(path).stem: path
+        for path in files if path.startswith(BEDROCK + "models/") and path.endswith(".geo.json")
+    }
+    animations = defaultdict(list)
+    for path in files:
+        if path.startswith(BEDROCK + "animations/") and path.endswith(".animation.json"):
+            animations[PurePosixPath(path).parent.name].append(path)
+
+    references = {}
+    for path in files:
+        if not path.startswith(BEDROCK + "resolvers/") or not path.endswith(".json"):
+            continue
+        resolver = read_json(jar, path)
+        if resolver.get("order") != 0:
+            continue
+        key = resource_id(resolver["species"])
+        base = next(variant for variant in resolver["variations"] if not variant["aspects"])
+        folder = PurePosixPath(path).parent.name
+        model = models[resource_id(base["model"])]
+        texture = texture_file(base["texture"])
+        if texture not in files:
+            raise ValueError(f"Missing texture for {key}: {texture}")
+        row = {"model": public_path(model), "texture": public_path(texture)}
+
+        choices = []
+        for animation in animations[folder]:
+            for clip in read_json(jar, animation).get("animations", {}):
+                pose = clip.rsplit(".", 1)[-1]
+                if pose not in ("ground_idle", "idle", "air_idle", "water_idle", "standing_idle"):
+                    continue
+                priority = (not clip.startswith(f"animation.{key}."), pose != "ground_idle", clip)
+                choices.append((priority, animation, clip))
+        if choices:
+            _, animation, clip = min(choices)
+            row.update(animation=public_path(animation), idleAnimation=clip)
+
+        references[key] = row
+    return references
+
+
+def is_pokemon_resource(path):
     return (
-        header.startswith(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
-        and struct.unpack(">II", header[16:24]) == size
+        path.startswith((BEDROCK, ASSETS + "textures/pokemon/"))
+        or path == ASSETS + "textures/item/poke_balls/poke_ball.png"
+        or (path.startswith(GENERIC) and "substitute" in PurePosixPath(path).name)
     )
 
 
-def catalog_candidates(jar):
-    names = set(jar.namelist())
-    localization = read_json(jar, ASSETS + "lang/en_us.json")
-    species = {
-        PurePosixPath(path).stem: read_json(jar, path)
-        for path in sorted(names)
-        if path.startswith(SPECIES) and path.endswith(".json")
-    }
-    for path in sorted(names):
-        if not path.startswith(BEDROCK + "resolvers/") or not path.endswith("_base.json"):
+def evolution_families(species_data):
+    neighbors = {key: set() for key in species_data}
+    for key, species in species_data.items():
+        for form in (species, *species.get("forms", [])):
+            related = [evolution["result"] for evolution in form.get("evolutions", [])]
+            if form.get("preEvolution"):
+                related.append(form["preEvolution"])
+            for reference in related:
+                # The rest of the property string describes a form, not a separate species.
+                target = resource_id(reference.split()[0])
+                if target not in neighbors:
+                    continue
+                neighbors[key].add(target)
+                neighbors[target].add(key)
+
+    families = []
+    visited = set()
+    for key in species_data:
+        if key in visited:
             continue
-        resolver = read_json(jar, path)
-        key = resolver.get("species", "").removeprefix("cobblemon:")
-        if not re.fullmatch(r"[a-z0-9_]+", key):
-            continue
-
-        definition = species.get(key, {})
-        dex = definition.get("nationalPokedexNumber")
-        if not definition.get("implemented") or not isinstance(dex, int) or not 1 <= dex <= 1025:
-            continue
-
-        variants = resolver.get("variations", [])
-        normal = next((option for option in variants if option.get("aspects") == []), {})
-        if normal.get("layers"):
-            continue
-
-        folder = PurePosixPath(path).parent.name
-        models = f"{BEDROCK}models/{folder}/"
-        model = cobblemon_path(normal.get("model"), models, ".json")
-        texture = cobblemon_path(normal.get("texture"), ASSETS)
-        license_path = models + "license"
-        if not {model, texture, license_path} <= names:
-            continue
-
-        geometry = read_json(jar, model).get("minecraft:geometry", [])
-        if len(geometry) != 1 or not any(bone.get("cubes") for bone in geometry[0].get("bones", [])):
-            continue
-
-        dimensions = geometry[0]["description"]
-        size = dimensions.get("texture_width"), dimensions.get("texture_height")
-        if not matching_texture(jar, texture, size):
-            continue
-
-        files = {"model.geo.json": model, "texture.png": texture}
-        public_path = f"cobblemon/{key}/"
-        row = {
-            "key": key,
-            "name": localization.get(f"cobblemon.species.{key}.name", definition["name"]),
-            "dex": dex,
-            "model": public_path + "model.geo.json",
-            "texture": public_path + "texture.png",
-        }
-        shiny = next((option for option in variants if option.get("aspects") == ["shiny"]), {})
-        shiny_model = shiny.get("model", normal.get("model"))
-        shiny_texture = cobblemon_path(shiny.get("texture"), ASSETS)
-        if not shiny.get("layers") and shiny_model == normal.get("model") and matching_texture(jar, shiny_texture, size):
-            row["shinyTexture"] = public_path + "shiny.png"
-            files["shiny.png"] = shiny_texture
-
-        animation = f"{BEDROCK}animations/{folder}/{key}.animation.json"
-        if animation in names:
-            clips = read_json(jar, animation).get("animations", {})
-            idle = next((clip for clip in clips if clip.endswith(".ground_idle")), None)
-            if idle:
-                row["idleAnimation"] = idle
-                row["animation"] = public_path + "animations.json"
-                files["animations.json"] = animation
-
-        yield row, files, license_path
+        component = []
+        pending = [key]
+        while pending:
+            member = pending.pop()
+            if member in visited:
+                continue
+            visited.add(member)
+            component.append(member)
+            pending.extend(neighbors[member] - visited)
+        if len(component) >= 3:
+            component.sort(key=lambda member: species_data[member]["nationalPokedexNumber"])
+            families.append([LEGACY_IDS.get(member, member) for member in component])
+    return families
 
 
 def import_catalog(jar_path, root):
@@ -137,48 +152,70 @@ def import_catalog(jar_path, root):
         raise ValueError("O SHA-512 do JAR difere da versão oficial fixada.")
 
     with ZipFile(jar_path) as jar:
-        pool = {row["dex"]: (row, files, license_path) for row, files, license_path in catalog_candidates(jar)}
-        if len(pool) < COUNT:
-            raise ValueError(f"A versão fornece somente {len(pool)} espécies compatíveis.")
+        files = {info.filename for info in jar.infolist() if not info.is_dir()}
+        references = references_for(jar, sorted(files))
+        localization = read_json(jar, ASSETS + "lang/en_us.json")
+        fallback = {
+            "model": public_path(SUBSTITUTE_MODEL),
+            "texture": public_path(SUBSTITUTE_TEXTURE),
+            "animation": public_path(SUBSTITUTE_ANIMATION),
+            "idleAnimation": "animation.substitute.ground_idle",
+            "substitute": True,
+        }
+        catalog = []
+        species_data = {}
+        for path in sorted(files):
+            if not path.startswith(SPECIES) or not path.endswith(".json"):
+                continue
+            key = PurePosixPath(path).stem
+            species = read_json(jar, path)
+            species_data[key] = species
+            catalog.append({
+                "key": LEGACY_IDS.get(key, key),
+                "name": localization.get(f"cobblemon.species.{key}.name", species["name"]),
+                "dex": species["nationalPokedexNumber"],
+                **references.get(key, fallback),
+            })
+        catalog.sort(key=lambda row: row["dex"])
+        if len({row["key"] for row in catalog}) != len(catalog) or len({row["dex"] for row in catalog}) != len(catalog):
+            raise ValueError("Duplicated species in the Cobblemon catalogue.")
 
-        sampled = sorted(random.Random(SEED).sample(sorted(pool), COUNT))
-        selected = [pool[dex] for dex in sampled]
-        licenses = {jar.read(license_path) for _, _, license_path in selected}
-        if len(licenses) != 1:
-            raise ValueError("As licenças dos modelos selecionados não são idênticas.")
+        resources = sorted(path for path in files if is_pokemon_resource(path))
+        public = root / "public"
+        for path in resources:
+            relative = PurePosixPath(path)
+            if ".." in relative.parts:
+                raise ValueError(f"Invalid archive path: {path}")
+            target = public / public_path(path)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with jar.open(path) as original, target.open("wb") as output:
+                shutil.copyfileobj(original, output)
 
-        target = root / "public" / "cobblemon"
-        notices = []
-        for row, files, license_path in selected:
-            target_folder = target / row["key"]
-            target_folder.mkdir(parents=True, exist_ok=True)
-            for destination, original in files.items():
-                (target_folder / destination).write_bytes(jar.read(original))
-            notices.append({"key": row["key"], "originalFiles": files, "originalLicense": license_path})
-
-        (target / "LICENSE-CC-BY-NC-3.0.txt").write_bytes(licenses.pop())
-        write_json(target / "credits.json", {
+        assets = public / "cobblemon"
+        (assets / "LICENSE-Cobblemon.txt").write_bytes(jar.read("LICENSE"))
+        (assets / "LICENSE-CC-BY-NC-3.0.txt").write_bytes(jar.read(BEDROCK + "models/0001_bulbasaur/license"))
+        write_json(assets / "credits.json", {
             "author": "Cobblemon Team and contributors (Cobbled Studios)",
-            "project": "Cobblemon",
             "projectUrl": "https://cobblemon.com/",
             "version": VERSION,
             "versionUrl": SOURCE,
             "sha512": SHA512,
-            "license": "Creative Commons Attribution-NonCommercial 3.0 Unported",
-            "licenseUrl": LICENSE_URL,
-            "licenseFile": "LICENSE-CC-BY-NC-3.0.txt",
-            "changes": "Original resource bytes copied into renamed files. No changes to the artwork.",
-            "sampleSeed": SEED,
-            "eligibleSpecies": len(pool),
-            "pokemon": notices,
+            "artLicense": "https://gitlab.com/cable-mc/cobblemon-assets/-/blob/master/LICENSE",
+            "changes": "Original asset bytes and paths preserved under jar/. Per-model notices remain in their original folders.",
+            "species": len(catalog),
+            "speciesWithModels": len(references),
+            "geometryFiles": sum(path.endswith(".geo.json") for path in resources),
+            "animationFiles": sum(path.endswith(".animation.json") for path in resources),
+            "resources": len(resources),
         })
-        write_json(root / "src" / "config" / "pokemonCatalog.json", [row for row, _, _ in selected])
-        print(f"Imported {COUNT} species from {len(pool)} with compatible geometry and textures.")
+        write_json(root / "src" / "config" / "pokemonCatalog.json", catalog)
+        write_json(root / "src" / "config" / "pokemonEvolutionFamilies.json", evolution_families(species_data))
+        print(f"Imported {len(catalog)} species ({len(references)} own models, {len(catalog) - len(references)} substitutes) and {len(resources)} files.")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--jar", type=Path, help="Use a local copy of the official 1.8.4F JAR.")
+    parser.add_argument("--jar", type=Path, help="Use a local copy of the official release.")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     if args.jar:
@@ -186,7 +223,7 @@ def main():
         return
 
     with tempfile.TemporaryDirectory(prefix="cobblemon-import-") as temporary:
-        jar = Path(temporary) / "cobblemon.jar"
+        jar = Path(temporary) / JAR_NAME
         subprocess.run(["curl", "--fail", "--location", "--retry", "2", "--output", str(jar), DOWNLOAD], check=True)
         import_catalog(jar, root)
 

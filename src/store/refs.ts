@@ -1,3 +1,7 @@
+import type { RapierCollider } from '@react-three/rapier'
+import { CLAW } from '../config/gameConfig'
+import type { AimTarget } from '../game/prizeAim'
+
 // Hot data read/written every frame, bypassing React state to avoid re-renders
 export type GrabPhase =
   | 'idle'
@@ -22,9 +26,12 @@ interface HotRefs {
   phaseStart: number
   closeProgress: number
   candidateToyId: number
-  clawHits: [Set<number>, Set<number>, Set<number>]
+  clawTips: [RapierCollider | null, RapierCollider | null, RapierCollider | null]
   roundStartedAt: number
   successPulseAt: number
+  chutePulseCount: number
+  aimVisible: boolean
+  aimTarget: AimTarget | undefined
   shakeAt: number
   slipStreak: number
   clawShakeAt: number
@@ -40,7 +47,7 @@ export const refs: HotRefs = {
   joystick: { x: 0, y: 0 },
   keyboard: { x: 0, y: 0 },
   moveVec: { x: 0, z: 0 },
-  clawPos: { x: 0, y: 1.02, z: 0 },
+  clawPos: { x: CLAW.homeX, y: CLAW.restY, z: CLAW.homeZ },
   coinStart: 0,
   cameraAzimuth: 0,
   snappedAzimuth: 0,
@@ -48,9 +55,12 @@ export const refs: HotRefs = {
   phaseStart: 0,
   closeProgress: 0,
   candidateToyId: -1,
-  clawHits: [new Set(), new Set(), new Set()],
+  clawTips: [null, null, null],
   roundStartedAt: 0,
   successPulseAt: 0,
+  chutePulseCount: 0,
+  aimVisible: false,
+  aimTarget: undefined,
   shakeAt: 0,
   slipStreak: 0,
   clawShakeAt: 0,
@@ -75,7 +85,8 @@ export function resetRoundRefs(): void {
   refs.closeProgress = 0
   refs.skipAnim = false
   refs.candidateToyId = -1
-  refs.clawHits.forEach((s) => s.clear())
+  refs.aimVisible = false
+  refs.aimTarget = undefined
 }
 
 // Expose hot refs for automated tests/debugging (dev only)

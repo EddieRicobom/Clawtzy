@@ -1,35 +1,51 @@
-import { useRef } from 'react'
+import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
+import { useRapier, type RapierRigidBody } from '@react-three/rapier'
 import * as THREE from 'three'
 import { CLAW, DIFFICULTY, GRIP, PHYSICS, TIMING } from '../config/gameConfig'
 import { useGameStore } from '../store/gameStore'
 import { refs, type GrabPhase } from '../store/refs'
 import { toyRegistry } from './Toys'
 import { sound } from '../audio/soundManager'
+import { AIM_REACH, findAimTarget, startDescent, updateDescent, type DescentState } from './prizeAim'
+import { findPrizeRecoveryPosition, isLooseBelowPrizeBed, isOutOfReachAtWall, prizeChutePosition } from './prizeChute'
 
-const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
+const easeInOut = (t: number) => t * t * (3 - 2 * t)
 const clamp01 = (t: number) => THREE.MathUtils.clamp(t, 0, 1)
 
 const _tiltE = new THREE.Euler()
 const _tiltQ = new THREE.Quaternion()
+const chuteQuietMs = 600
+const recoveryEveryMs = 200
+const wallQuietMs = 850
+const recoveryStatuses = ['UNPAID', 'TUTORIAL', 'COIN', 'READY', 'MOVING', 'CAMERA_SNAP', 'RESULT']
+type Store = ReturnType<typeof useGameStore.getState>
+
+interface HeldPrize {
+  id: number
+  off: { x: number; y: number; z: number }
+  rotation: THREE.Quaternion
+}
 
 interface Anchor {
+  descent: DescentState
   x: number
   z: number
-  off0: { x: number; y: number; z: number }
-  off: { x: number; y: number; z: number }
-  settleResult: 'success' | 'fail'
-  bounced: boolean
-  caughtId: number
-  /** Carry progress (0..1) at which this round is scheduled to slip; -1 = firm grip, no slip */
-  slipAt: number
+  prizes: HeldPrize[]
+  exitOffset: { x: number; z: number }
+  enteredChute: Set<number>
+  chuteBlockedAtStart: Set<number>
+  round: number
+  lastChuteAt: number
   slipped: boolean
+  slippedAt: number
   slipReason: 'eccentric' | 'fastMove' | 'weakGrip' | null
-  preGrab: { id: number; ecc: number }
+  grip: { pressure: number; creep: number; eccentricity: number }
+  bite: { id: number; since: number }
+  jaw: number
   swing: { x: number; z: number; vx: number; vz: number }
   prev: { x: number; z: number }
   vel: { x: number; z: number }
-  rot0: THREE.Quaternion
 }
 
 const PHASE_DURATION: Record<GrabPhase, number> = {
@@ -44,35 +60,88 @@ const PHASE_DURATION: Record<GrabPhase, number> = {
   return: TIMING.returnDuration,
 }
 
-function setPhase(p: GrabPhase) {
+function setPhase(p: GrabPhase, delay = 0) {
   refs.grabPhase = p
-  refs.phaseStart = performance.now()
+  refs.phaseStart = performance.now() + delay
 }
 
 /** Drives joystick movement and the entire grab timeline (FR-401~409) */
 export function GrabController() {
+  const { rapier } = useRapier()
+  const aimRay = useMemo(() => new rapier.Ray({ x: 0, y: PHYSICS.wallTop, z: 0 }, { x: 0, y: -1, z: 0 }), [rapier])
+  const recovery = useRef({ lastCheck: -Infinity, settledAt: new Map<number, number>() })
   const grabAnchor = useRef<Anchor>({
+    descent: startDescent(),
     x: 0,
     z: 0,
-    off0: { x: 0, y: 0, z: 0 },
-    off: { x: 0, y: 0, z: 0 },
-    settleResult: 'fail',
-    bounced: false,
-    caughtId: -1,
-    slipAt: -1,
+    prizes: [],
+    exitOffset: { x: 0, z: 0 },
+    enteredChute: new Set(),
+    chuteBlockedAtStart: new Set(),
+    round: -1,
+    lastChuteAt: 0,
     slipped: false,
+    slippedAt: 0,
     slipReason: null,
-    preGrab: { id: -1, ecc: 1 },
+    grip: { pressure: 0, creep: 0, eccentricity: 0 },
+    bite: { id: -1, since: 0 },
+    jaw: 1,
     swing: { x: 0, z: 0, vx: 0, vz: 0 },
     prev: { x: 0, z: 0 },
     vel: { x: 0, z: 0 },
-    rot0: new THREE.Quaternion(),
   })
+
+  function releasePrizes(a: Anchor, slipped: boolean) {
+    for (const { id, off } of a.prizes) {
+      const body = toyRegistry.get(id)
+      if (!body?.isKinematic()) continue
+      body.setBodyType(rapier.RigidBodyType.Dynamic, true)
+      body.setLinvel({
+        x: (slipped ? a.vel.x * 0.5 : 0) + a.swing.vx * 0.5,
+        y: slipped ? -0.4 : 0,
+        z: (slipped ? a.vel.z * 0.5 : 0) + a.swing.vz * 0.5,
+      }, true)
+      body.setAngvel({ x: a.swing.vz * 2.4, y: off.x * 2, z: -a.swing.vx * 2.4 }, true)
+    }
+  }
+
+  function slipToy(a: Anchor, reason: NonNullable<Anchor['slipReason']>) {
+    a.slipped = true
+    a.slippedAt = performance.now()
+    a.slipReason = reason
+    useGameStore.getState().flashSlip(reason)
+    refs.slipStreak += 1
+    sound.play('slip')
+    sound.vibrate(60)
+    releasePrizes(a, true)
+  }
 
   useFrame((_, delta) => {
     const store = useGameStore.getState()
     const status = store.status
     const now = performance.now()
+    const { grabPhase, clawPos } = refs
+    const aiming = status === 'READY' || status === 'MOVING' || status === 'CAMERA_SNAP'
+      || (status === 'GRABBING' && (grabPhase === 'descend' || grabPhase === 'close'))
+    refs.aimVisible = aiming && store.settings.aimAssist && !store.photoMode && store.overlay === 'none'
+    refs.aimTarget = undefined
+
+    const maintenance = recovery.current
+    if (recoveryStatuses.includes(status) && now - maintenance.lastCheck >= recoveryEveryMs) {
+      maintenance.lastCheck = now
+      recoverLoosePrizes(store, now, maintenance.settledAt)
+    }
+
+    function updateAim() {
+      const descending = status === 'GRABBING' && grabPhase === 'descend'
+      if (!refs.aimVisible && !descending) return
+      const target = findAimTarget(
+        store.toys, toyRegistry, aimRay, clawPos.x, clawPos.z,
+        status === 'GRABBING' ? clawPos.y + 0.10 : undefined,
+      )
+      if (refs.aimVisible) refs.aimTarget = target
+      return target
+    }
 
     // — Coin animation: unlock controls when done —
     if (status === 'COIN') {
@@ -90,13 +159,15 @@ export function GrabController() {
       }
       const jx = refs.joystick.x || refs.keyboard.x
       const jy = refs.joystick.y || refs.keyboard.y
-      const mag = Math.min(1, Math.hypot(jx, jy))
+      const inputLength = Math.hypot(jx, jy)
+      const mag = Math.min(1, inputLength)
       if (mag > 0.05) {
         const az = refs.snappedAzimuth
         // Screen right = (cos az, -sin az), screen up = (-sin az, -cos az)
-        const up = -jy
-        const wx = jx * Math.cos(az) + up * -Math.sin(az)
-        const wz = jx * -Math.sin(az) + up * -Math.cos(az)
+        const right = jx / Math.max(1, inputLength)
+        const up = -jy / Math.max(1, inputLength)
+        const wx = right * Math.cos(az) - up * Math.sin(az)
+        const wz = -right * Math.sin(az) - up * Math.cos(az)
         refs.moveVec.x = wx
         refs.moveVec.z = wz
         const speedFactor = DIFFICULTY[store.settings.difficulty].speedFactor
@@ -135,275 +206,372 @@ export function GrabController() {
         refs.moveVec.z = 0
         if (status === 'MOVING') store.setStatus('READY')
       }
+      updateAim()
       return
     }
 
+    if (status === 'CAMERA_SNAP') updateAim()
     if (status !== 'GRABBING') return
+
+    const a = grabAnchor.current
+    if (a.round !== refs.roundStartedAt) {
+      a.round = refs.roundStartedAt
+      a.descent = startDescent()
+      a.prizes = []
+      a.slipped = false
+      a.slipReason = null
+      a.enteredChute.clear()
+      a.chuteBlockedAtStart.clear()
+      a.lastChuteAt = 0
+      for (const { id, status } of store.toys) {
+        const body = toyRegistry.get(id)
+        if (status !== 'out' && body && prizeChutePosition(body.translation()) === 'inside') {
+          a.chuteBlockedAtStart.add(id)
+        }
+      }
+      // Cover a grab started between maintenance ticks without crediting old arrivals to it.
+      recoverLoosePrizes(store, now)
+      maintenance.settledAt.clear()
+    }
+    const target = updateAim()
+    const chuteBusy = updateChute(a, store, now)
+    const chuteQuiet = now - a.lastChuteAt >= chuteQuietMs
+
+    function finish() {
+      const caught = [...a.enteredChute]
+      setPhase('idle')
+      store.finishRound({
+        timeMs: now - refs.roundStartedAt,
+        prizeIds: caught,
+        bounced: caught.length === 0 && a.prizes.length > 0 && !a.slipped,
+        slipped: a.slipped,
+        slipReason: a.slipReason,
+      })
+      if (caught.length > 0) {
+        refs.slipStreak = 0
+        sound.play(caught.length > 1 ? 'multiCatch' : 'success')
+        sound.vibrate(caught.length > 1 ? [55, 35, 55, 35, 90] : [60, 40, 120])
+      } else {
+        sound.play('fail')
+        sound.vibrate(80)
+      }
+    }
+
+    function returnHome() {
+      const missed = a.prizes.filter(({ id }) => !a.enteredChute.has(id)).map(({ id }) => id)
+      if (missed.length > 0) store.setToysStatus(missed, 'inBox')
+      refs.candidateToyId = -1
+      a.x = refs.clawPos.x
+      a.z = refs.clawPos.z
+      setPhase('return')
+    }
 
     // — Timeout protection (FR-408) —
     let phaseDur = PHASE_DURATION[refs.grabPhase]
     if (refs.grabPhase === 'ascend' && refs.candidateToyId < 0) {
       phaseDur = TIMING.failAscendDuration // accelerated recall when nothing was caught
-    } else if (refs.grabPhase === 'return' && grabAnchor.current.settleResult === 'fail') {
+    } else if (refs.grabPhase === 'settle' && (a.slipped || a.prizes.length === 0) && !chuteBusy) {
+      phaseDur = TIMING.slipSettleDuration
+    } else if (refs.grabPhase === 'return' && a.enteredChute.size === 0) {
       phaseDur = TIMING.failReturnDuration
     }
     const elapsed = now - refs.phaseStart
-    if (elapsed > phaseDur + TIMING.phaseTimeoutExtra) {
+    if (refs.grabPhase !== 'return' && elapsed > phaseDur + TIMING.phaseTimeoutExtra) {
       console.error('[claw] Grab phase timeout, force reset', refs.grabPhase)
-      releaseToy(true)
+      releasePrizes(a, false)
+      returnHome()
       refs.closeProgress = 0
       refs.clawPos.y = CLAW.restY
-      setPhase('idle')
-      store.finishRound('fail', now - refs.roundStartedAt)
+      finish()
       return
     }
     const t = clamp01(phaseDur === 0 ? 1 : elapsed / phaseDur)
 
     switch (refs.grabPhase) {
       case 'descend': {
-        refs.clawPos.y = THREE.MathUtils.lerp(CLAW.restY, CLAW.bottomY, easeInOut(t))
-        if (t >= 1) {
-          // Snapshot aim eccentricity before the prongs squeeze the toy toward the center
-          const a = grabAnchor.current
-          a.preGrab.id = -1
-          a.preGrab.ecc = 1
-          let best = Infinity
-          for (const toy of store.toys) {
-            if (toy.status !== 'inBox') continue
-            const b = toyRegistry.get(toy.id)
-            if (!b) continue
-            const tp = b.translation()
-            const d = Math.hypot(tp.x - refs.clawPos.x, tp.z - refs.clawPos.z)
-            if (d < best) {
-              best = d
-              a.preGrab.id = toy.id
-            }
-          }
-          if (a.preGrab.id >= 0) a.preGrab.ecc = Math.min(1, best / 0.18)
+        a.descent = updateDescent(a.descent, target, Math.max(0, elapsed))
+        refs.clawPos.y = a.descent.y
+        if (a.descent.ready) {
+          a.bite.id = -1
           setPhase('close')
           sound.play('close')
         }
         break
       }
       case 'close': {
-        // Close fast to 82% → bite pause → final squeeze (theatrical half-close hold)
-        refs.closeProgress =
-          t < 0.55
-            ? easeInOut(t / 0.55) * 0.82
-            : t < 0.75
-              ? 0.82
-              : 0.82 + easeInOut((t - 0.75) / 0.25) * 0.18
+        refs.closeProgress = 1 - (1 - t) ** 2
+        if (refs.closeProgress >= 0.78) {
+          const id = judgeCandidates(store)[0]?.id ?? -1
+          if (a.bite.id !== id) a.bite = { id, since: now }
+          if (id >= 0 && now - a.bite.since >= 65) {
+            setPhase('judge')
+            break
+          }
+        }
         if (t >= 1) setPhase('judge')
         break
       }
       case 'judge': {
         if (t >= 1) {
-          const candidate = judgeCandidate()
-          refs.candidateToyId = candidate
-          if (candidate >= 0) {
-            const body = toyRegistry.get(candidate)
-            if (body) {
-              const pos = body.translation()
-              const a = grabAnchor.current
-              a.off0.x = THREE.MathUtils.clamp(pos.x - refs.clawPos.x, -0.13, 0.13)
-              a.off0.z = THREE.MathUtils.clamp(pos.z - refs.clawPos.z, -0.13, 0.13)
-              a.off0.y = THREE.MathUtils.clamp(pos.y - refs.clawPos.y, -0.06, 0.1)
-              a.off = { ...a.off0 }
-              const rot = body.rotation()
-              a.rot0.set(rot.x, rot.y, rot.z, rot.w)
-              a.swing.x = a.swing.z = a.swing.vx = a.swing.vz = 0
-              a.prev.x = refs.clawPos.x
-              a.prev.z = refs.clawPos.z
-              a.vel.x = a.vel.z = 0
-              a.slipped = false
-              a.slipReason = null
-              // Grip roll: aim accuracy and difficulty drive the slip chance; pity/steady-grip disable it
-              const ecc = a.preGrab.id === candidate ? a.preGrab.ecc : 1
-              const diff = GRIP.difficultyFactor[store.settings.difficulty]
-              const slipChance =
-                store.settings.steadyGrip || refs.slipStreak >= GRIP.pityAfter
-                  ? 0
-                  : Math.min(0.85, (GRIP.base + GRIP.eccentric * ecc) * diff)
-              // Slip window 0.15~0.75, biased toward the ascent and early carry (claw not over the chute yet, so a slip always falls back into the pit)
-              if (Math.random() < slipChance) {
-                a.slipAt = 0.15 + 0.6 * Math.pow(Math.random(), 1.4)
-                a.slipReason = ecc > 0.45 ? 'eccentric' : 'weakGrip'
-              } else {
-                a.slipAt = -1
-              }
-              body.setBodyType(2, true) // KinematicPositionBased
-              useGameStore.getState().setToyStatus(candidate, 'held')
-              // Catch feedback: claw jolt + a brief hold before ascending
-              refs.clawShakeAt = performance.now()
-              sound.vibrate(30)
-              refs.phaseStart = performance.now() + 200
-            } else {
-              // Toy reference lost: treat this round as a failure
-              console.error('[claw] Toy rigid body reference lost', candidate)
-              refs.candidateToyId = -1
-            }
+          const candidates = judgeCandidates(store, true)
+          const primary = candidates[0]
+          refs.candidateToyId = primary?.id ?? -1
+          if (!primary) {
+            setPhase('ascend')
+            break
           }
-          setPhase('ascend')
+          a.prizes = candidates.map(({ id, body }) => {
+            const pos = body.translation()
+            const rot = body.rotation()
+            body.setBodyType(rapier.RigidBodyType.KinematicPositionBased, true)
+            body.setNextKinematicTranslation(pos)
+            body.setNextKinematicRotation(rot)
+            return {
+              id,
+              off: { x: pos.x - refs.clawPos.x, y: pos.y - refs.clawPos.y, z: pos.z - refs.clawPos.z },
+              rotation: new THREE.Quaternion(rot.x, rot.y, rot.z, rot.w),
+            }
+          })
+          const offsets = a.prizes.map(({ off }) => off)
+          a.exitOffset = {
+            x: offsets.reduce((sum, off) => sum + off.x, 0) / offsets.length,
+            z: offsets.reduce((sum, off) => sum + off.z, 0) / offsets.length,
+          }
+          a.swing.x = a.swing.z = a.swing.vx = a.swing.vz = 0
+          a.prev.x = refs.clawPos.x
+          a.prev.z = refs.clawPos.z
+          a.vel.x = a.vel.z = 0
+          a.jaw = refs.closeProgress
+          a.grip = { pressure: primary.pressure, eccentricity: primary.eccentricity, creep: 0 }
+          store.setToysStatus(candidates.map(({ id }) => id), 'held')
+          refs.clawShakeAt = now
+          sound.play('grip')
+          sound.vibrate(30)
+          setPhase('ascend', TIMING.gripHoldDuration)
         }
         break
       }
       case 'ascend': {
-        refs.clawPos.y = THREE.MathUtils.lerp(CLAW.bottomY, CLAW.restY, easeInOut(t))
-        const a = grabAnchor.current
+        refs.clawPos.y = THREE.MathUtils.lerp(a.descent.y, CLAW.restY, easeInOut(t))
         const held = refs.candidateToyId >= 0 && !a.slipped
-        if (refs.candidateToyId < 0) refs.closeProgress = Math.max(0, 1 - t * 2.5)
+        if (refs.candidateToyId < 0) refs.closeProgress = 1 - easeInOut(clamp01(t * 2.5))
         if (held) {
-          // Smoothly pull the toy from the grab point into the claw center during the first half, avoiding teleport
-          const k = easeInOut(Math.min(1, t * 2))
-          a.off.x = THREE.MathUtils.lerp(a.off0.x, 0, k)
-          a.off.z = THREE.MathUtils.lerp(a.off0.z, 0, k)
-          a.off.y = THREE.MathUtils.lerp(a.off0.y, 0.02, k)
           updateSwing(a, delta)
-          swingHazard(a, delta, store)
-          if (!a.slipped) {
-            if (a.slipAt >= 0 && t * 0.35 >= a.slipAt) slipToy(a, a.slipReason ?? 'weakGrip')
-            else followToy(a)
-          }
+          if (updateGrip(a, delta, store, 0.1 * Math.sin(t * Math.PI))) slipToy(a, gripFailure(a))
+          else followPrizes(a)
         }
+        if (a.slipped) refs.closeProgress = a.jaw * (1 - easeInOut(clamp01((now - a.slippedAt) / 240)))
         if (t >= 1) {
-          if (refs.candidateToyId >= 0) {
-            grabAnchor.current.x = refs.clawPos.x
-            grabAnchor.current.z = refs.clawPos.z
+          if (a.slipped) setPhase('settle')
+          else if (held) {
+            a.x = refs.clawPos.x
+            a.z = refs.clawPos.z
             setPhase('toExit')
           } else {
-            setPhase('idle')
-            store.finishRound('fail', now - refs.roundStartedAt)
-            sound.play('fail')
-            sound.vibrate(80)
+            setPhase('settle')
           }
         }
         break
       }
       case 'toExit': {
-        // Move sequentially: first half X, second half Z (FR-406)
-        const tx = clamp01(t * 2)
-        const tz = clamp01(t * 2 - 1)
-        refs.clawPos.x = THREE.MathUtils.lerp(grabAnchor.current.x, CLAW.exitX, easeInOut(tx))
-        refs.clawPos.z = THREE.MathUtils.lerp(grabAnchor.current.z, CLAW.exitZ, easeInOut(tz))
-        const a = grabAnchor.current
-        if (!a.slipped) {
-          updateSwing(a, delta)
-          swingHazard(a, delta, store)
-          if (!a.slipped) {
-            if (a.slipAt >= 0 && 0.35 + t * 0.65 >= a.slipAt) slipToy(a, a.slipReason ?? 'weakGrip')
-            else followToy(a)
-          }
-        }
-        if (t >= 1) {
-          if (a.slipped) {
-            // Already slipped: skip the release animation and go straight to settling for a faster result
-            setPhase('settle')
-          } else {
-            releaseToy(false)
-            setPhase('release')
-          }
+        refs.clawPos.x = THREE.MathUtils.lerp(a.x, CLAW.exitX - a.exitOffset.x, easeInOut(t))
+        refs.clawPos.z = THREE.MathUtils.lerp(a.z, CLAW.exitZ - a.exitOffset.z, easeInOut(t))
+        updateSwing(a, delta)
+        if (updateGrip(a, delta, store)) {
+          slipToy(a, gripFailure(a))
+          setPhase('settle')
+        } else {
+          followPrizes(a)
+          if (t >= 1) setPhase('release')
         }
         break
       }
       case 'release': {
-        refs.closeProgress = Math.max(0, 1 - t * 2)
+        const opening = easeInOut(clamp01(t * 2))
+        refs.closeProgress = a.jaw * (1 - opening)
+        if (opening < 0.78) {
+          updateSwing(a, delta)
+          followPrizes(a)
+        } else {
+          releasePrizes(a, false)
+        }
         if (t >= 1) setPhase('settle')
         break
       }
       case 'settle': {
-        // Toy may bounce back into the pit: only counts as a grab if it truly enters the exit chute
-        const id = refs.candidateToyId
-        const body = id >= 0 ? toyRegistry.get(id) : undefined
-        if (!body) {
-          grabAnchor.current.settleResult = 'fail'
-          grabAnchor.current.bounced = false
-          refs.candidateToyId = -1
-          grabAnchor.current.x = refs.clawPos.x
-          grabAnchor.current.z = refs.clawPos.z
-          setPhase('return')
-          break
-        }
-        const pos = body.translation()
-        // Center below the cabinet floor and within the hole boundary: entered the chute shaft, cannot bounce back
-        const inChute =
-          pos.y < -0.12 &&
-          pos.x > PHYSICS.hole.minX &&
-          pos.x < PHYSICS.hole.maxX &&
-          pos.z > PHYSICS.hole.minZ &&
-          pos.z < 0.96
-        // Slipped round: the toy has usually landed back in the pit; shorten the settle window to 1.2s (still allowing a lucky roll into the chute)
-        const settleDone = grabAnchor.current.slipped ? elapsed >= 1200 : t >= 1
-        if (inChute || settleDone) {
-          grabAnchor.current.settleResult = inChute ? 'success' : 'fail'
-          grabAnchor.current.caughtId = inChute ? id : -1
-          grabAnchor.current.bounced = !inChute && !grabAnchor.current.slipped
-          useGameStore.getState().setToyStatus(id, inChute ? 'out' : 'inBox')
-          if (inChute) {
-            sound.play('drop')
-            // Trigger ground burst effect when the camera pulls back to panoramic view
-            refs.successPulseAt = performance.now()
-          }
-          refs.candidateToyId = -1
-          grabAnchor.current.x = refs.clawPos.x
-          grabAnchor.current.z = refs.clawPos.z
-          setPhase('return')
-        }
+        if (a.slipped) refs.closeProgress = a.jaw * (1 - easeInOut(clamp01((now - a.slippedAt) / 240)))
+        const anyMoving = a.prizes.some(({ id }) => {
+          if (a.enteredChute.has(id)) return false
+          const body = toyRegistry.get(id)
+          return body && !body.isSleeping()
+        })
+        if (t >= 1 || (elapsed >= chuteQuietMs && chuteQuiet && !chuteBusy && !anyMoving)) returnHome()
         break
       }
       case 'return': {
         const tr = refs.skipAnim ? 1 : t
         refs.clawPos.x = THREE.MathUtils.lerp(grabAnchor.current.x, CLAW.homeX, easeInOut(tr))
         refs.clawPos.z = THREE.MathUtils.lerp(grabAnchor.current.z, CLAW.homeZ, easeInOut(tr))
-        if (tr >= 1) {
-          setPhase('idle')
-          const result = grabAnchor.current.settleResult
-          store.finishRound(
-            result,
-            now - refs.roundStartedAt,
-            grabAnchor.current.bounced,
-            // Keep the slipped flag on success too: the lucky-roll achievement needs it
-            grabAnchor.current.slipped,
-            grabAnchor.current.slipReason,
-            grabAnchor.current.caughtId >= 0 ? grabAnchor.current.caughtId : undefined,
-          )
-          if (result === 'success') {
-            refs.slipStreak = 0
-            sound.play('success')
-            sound.vibrate([60, 40, 120])
-          } else {
-            sound.play('fail')
-            sound.vibrate(80)
-          }
-        }
+        if (tr >= 1 && ((!chuteBusy && chuteQuiet) || elapsed >= phaseDur + 1200)) finish()
         break
       }
       case 'idle':
         break
     }
-  })
+  }, -2)
 
   return null
 }
 
-/** Intersect the hit sets of all three prongs; a toy hit by all three is a valid candidate */
-function judgeCandidate(): number {
-  const [a, b, c] = refs.clawHits
-  for (const id of a) {
-    if (b.has(id) && c.has(id)) {
-      const toy = useGameStore.getState().toys.find((t) => t.id === id)
-      if (toy && toy.status === 'inBox') return id
+function recoverLoosePrizes(store: Store, now: number, settledAt?: Map<number, number>) {
+  for (const { id, status } of store.toys) {
+    if (status !== 'inBox') continue
+    const body = toyRegistry.get(id)
+    if (!body?.isDynamic()) continue
+    const p = body.translation()
+    if (!isLooseBelowPrizeBed(p)) {
+      if (!settledAt) continue
+      const v = body.linvel()
+      const w = body.angvel()
+      const still = body.isSleeping() || (Math.hypot(v.x, v.y, v.z) < 0.035 && Math.hypot(w.x, w.y, w.z) < 0.20)
+      if (!still || !isOutOfReachAtWall(p)) {
+        settledAt.delete(id)
+        continue
+      }
+      const since = settledAt.get(id) ?? now
+      settledAt.set(id, since)
+      if (now - since < wallQuietMs) continue
+    }
+
+    const occupied = store.toys.flatMap((toy) => {
+      const other = toy.id === id ? undefined : toyRegistry.get(toy.id)
+      if (!other || toy.status !== 'inBox') return []
+      const position = other.translation()
+      return isLooseBelowPrizeBed(position) ? [] : [position]
+    })
+    body.setTranslation(findPrizeRecoveryPosition(p, occupied), true)
+    const stopped = { x: 0, y: 0, z: 0 }
+    body.setLinvel(stopped, true)
+    body.setAngvel(stopped, true)
+    settledAt?.delete(id)
+  }
+}
+
+function updateChute(a: Anchor, store: Store, now: number): boolean {
+  let busy = false
+  const arrivals: number[] = []
+  for (const { id, status } of store.toys) {
+    if (status === 'out' || a.enteredChute.has(id)) continue
+    const body = toyRegistry.get(id)
+    if (!body?.isDynamic()) continue
+    const position = prizeChutePosition(body.translation())
+    if (position !== 'inside') a.chuteBlockedAtStart.delete(id)
+    if (a.chuteBlockedAtStart.has(id)) continue
+    if (position === 'inside') {
+      arrivals.push(id)
+      a.enteredChute.add(id)
+    } else if (position === 'above' && !body.isSleeping() && body.linvel().y < -0.04) {
+      busy = true
     }
   }
-  return -1
+  if (arrivals.length > 0) {
+    store.setToysStatus(arrivals, 'out')
+    a.lastChuteAt = now
+    refs.successPulseAt = now
+    refs.chutePulseCount += arrivals.length
+    sound.play('drop')
+  }
+  return busy
+}
+
+interface Candidate {
+  id: number
+  body: RapierRigidBody
+  pressure: number
+  eccentricity: number
+  stable: boolean
+  directions: { tip: number; x: number; z: number }[]
+}
+
+function opposingContact(a: { x: number; z: number }, b: { x: number; z: number }): boolean {
+  const horizontal = Math.hypot(a.x, a.z) * Math.hypot(b.x, b.z)
+  return horizontal > 0.15 && a.x * b.x + a.z * b.z < -0.35 * horizontal
+}
+
+/** Keep directly gripped pieces and pieces squeezed between a tip and the primary prize. */
+function judgeCandidates(store: Store, includeCompanions = false): Candidate[] {
+  const tips = refs.clawTips
+  const reach = DIFFICULTY[store.settings.difficulty].gripReach
+  const { x, y, z } = refs.clawPos
+  const candidates: Candidate[] = []
+  for (const { id, status } of store.toys) {
+    if (status !== 'inBox') continue
+    const body = toyRegistry.get(id)
+    if (!body) continue
+    const p = body.translation()
+    const offset = Math.hypot(p.x - x, p.z - z)
+    if (offset > AIM_REACH.edge || Math.abs(p.y - y - CLAW.heldOffsetY) > 0.18) continue
+    const prize = body.collider(0)
+    const directions: Candidate['directions'] = []
+    let support = 0
+    let normalX = 0
+    let normalZ = 0
+    for (let index = 0; index < tips.length; index++) {
+      const tip = tips[index]
+      const contact = tip?.contactCollider(prize, reach)
+      if (!contact) continue
+      const { x, z } = contact.normal1
+      directions.push({ tip: index, x, z })
+      support += 1 - clamp01(contact.distance / reach)
+      normalX += contact.normal1.x
+      normalZ += contact.normal1.z
+    }
+    const fingers = directions.length
+    if (fingers === 0) continue
+    const stable = fingers >= 3 || (fingers === 2 && offset <= AIM_REACH.center && Math.hypot(normalX, normalZ) <= 1.55)
+    const eccentricity = clamp01(offset / 0.145)
+    const pressure = 0.38 + fingers * 0.18 + (support / fingers) * 0.28 - eccentricity * 0.30
+    candidates.push({ id, body, pressure, eccentricity, stable, directions })
+  }
+  const primary = candidates.filter(({ stable }) => stable).sort((a, b) => b.pressure - a.pressure)[0]
+  if (!primary) {
+    // Two small toys can support each other across the jaws even if neither has two tips on it.
+    for (let i = 0; i < candidates.length; i++) {
+      const first = candidates[i]
+      for (const second of candidates.slice(i + 1)) {
+        const pin = first.body.collider(0).contactCollider(second.body.collider(0), reach * 0.55)
+        if (!pin) continue
+        const squeezed = first.directions.some((left) => opposingContact(left, pin.normal2)
+          && second.directions.some((right) => left.tip !== right.tip && opposingContact(right, pin.normal1)))
+        if (squeezed) {
+          const pressure = Math.min(1.02, 0.18 + (first.pressure + second.pressure) / 2)
+          return [{ ...first, pressure }, second]
+        }
+      }
+    }
+    return []
+  }
+  if (!includeCompanions) return [primary]
+  const primaryCollider = primary.body.collider(0)
+  const companions = candidates.filter((candidate) => {
+    if (candidate === primary) return false
+    if (candidate.stable) return true
+    const pin = primaryCollider.contactCollider(candidate.body.collider(0), reach * 0.55)
+    if (!pin) return false
+    // Contacts facing one another support a wedged piece; touching on one side does not.
+    return candidate.directions.some((direction) => opposingContact(direction, pin.normal1))
+  })
+  return [primary, ...companions]
 }
 
 /** Spring-damper swing: claw acceleration drives the hanging toy sway */
 function updateSwing(a: Anchor, delta: number) {
-  const dt = Math.min(Math.max(delta, 1e-4), 0.05)
-  const vx = (refs.clawPos.x - a.prev.x) / dt
-  const vz = (refs.clawPos.z - a.prev.z) / dt
-  const ax = (vx - a.vel.x) / dt
-  const az = (vz - a.vel.z) / dt
+  const frameTime = Math.max(delta, 1e-4)
+  const dt = Math.min(frameTime, 0.05)
+  const vx = (refs.clawPos.x - a.prev.x) / frameTime
+  const vz = (refs.clawPos.z - a.prev.z) / frameTime
+  const ax = (vx - a.vel.x) / frameTime
+  const az = (vz - a.vel.z) / frameTime
   a.vel.x = vx
   a.vel.z = vz
   a.prev.x = refs.clawPos.x
@@ -415,69 +583,34 @@ function updateSwing(a: Anchor, delta: number) {
   s.z = THREE.MathUtils.clamp(s.z + s.vz * dt, -0.09, 0.09)
 }
 
-/** Fast movement builds swing; excessive swing adds a per-second slip hazard */
-function swingHazard(a: Anchor, delta: number, store: ReturnType<typeof useGameStore.getState>) {
-  if (a.slipped || store.settings.steadyGrip || refs.slipStreak >= GRIP.pityAfter) return
-  const mag = Math.hypot(a.swing.x, a.swing.z)
-  const over = mag - GRIP.swingThreshold
-  if (over <= 0) return
-  const p = GRIP.swingHazard * over * GRIP.difficultyFactor[store.settings.difficulty] * Math.min(delta, 0.05)
-  if (Math.random() < p) slipToy(a, 'fastMove')
+/** Insufficient support produces visible downward creep before the toy comes loose. */
+function updateGrip(a: Anchor, delta: number, store: ReturnType<typeof useGameStore.getState>, lifting = 0) {
+  if (store.settings.steadyGrip || refs.slipStreak >= GRIP.pityAfter) return false
+  const capacity = a.grip.pressure / GRIP.difficultyFactor[store.settings.difficulty]
+  const load = 0.48 + lifting + 0.06 * (a.prizes.length - 1) + Math.hypot(a.swing.x, a.swing.z) * 3.4
+    + Math.hypot(a.vel.x, a.vel.z) * 0.11
+  a.grip.creep += Math.max(0, load - capacity) * Math.min(delta, 0.05) * 0.44
+  return a.grip.creep >= GRIP.slipDistance
 }
 
-/** Mid-carry slip: switch back to a dynamic body and fall with the swing momentum */
-function slipToy(a: Anchor, reason: 'eccentric' | 'fastMove' | 'weakGrip') {
-  a.slipped = true
-  a.slipReason = reason
-  useGameStore.getState().flashSlip(reason)
-  refs.slipStreak += 1
-  refs.shakeAt = performance.now()
-  sound.play('slip')
-  sound.vibrate(60)
-  const id = refs.candidateToyId
-  const body = id >= 0 ? toyRegistry.get(id) : undefined
-  if (!body) return
-  body.setBodyType(0, true) // Dynamic
-  body.wakeUp()
-  body.setLinvel(
-    { x: a.vel.x * 0.5 + a.swing.vx * 1.5, y: -0.4, z: a.vel.z * 0.5 + a.swing.vz * 1.5 },
-    true,
-  )
-  body.setAngvel(
-    { x: (Math.random() - 0.5) * 6, y: (Math.random() - 0.5) * 4, z: (Math.random() - 0.5) * 6 },
-    true,
-  )
+function gripFailure(a: Anchor): NonNullable<Anchor['slipReason']> {
+  if (Math.hypot(a.swing.x, a.swing.z) > GRIP.swingThreshold) return 'fastMove'
+  return a.grip.eccentricity > 0.45 ? 'eccentric' : 'weakGrip'
 }
 
-function followToy(a: Anchor) {
-  const id = refs.candidateToyId
-  if (id < 0) return
-  const body = toyRegistry.get(id)
-  if (!body) return
-  // Sleeping kinematic bodies skip mesh sync, so keep them awake
-  body.wakeUp()
+function followPrizes(a: Anchor) {
   const s = a.swing
-  body.setNextKinematicTranslation({
-    x: refs.clawPos.x + a.off.x + s.x,
-    y: refs.clawPos.y + a.off.y - 0.02 - (Math.abs(s.x) + Math.abs(s.z)) * 0.18,
-    z: refs.clawPos.z + a.off.z + s.z,
-  })
-  // Hanging tilt: lean toward the swing direction for a loose, dangling feel
   _tiltE.set(s.z * 2.4, 0, -s.x * 2.4)
-  _tiltQ.setFromEuler(_tiltE).multiply(a.rot0)
-  body.setNextKinematicRotation(_tiltQ)
-}
-
-function releaseToy(forced: boolean) {
-  const id = refs.candidateToyId
-  if (id < 0) return
-  const body = toyRegistry.get(id)
-  if (body) {
-    body.setBodyType(0, true) // Dynamic
+  for (const { id, off, rotation } of a.prizes) {
+    const body = toyRegistry.get(id)
+    if (!body?.isKinematic()) continue
     body.wakeUp()
-  }
-  if (forced) {
-    useGameStore.getState().setToyStatus(id, 'inBox')
-    refs.candidateToyId = -1
+    body.setNextKinematicTranslation({
+      x: refs.clawPos.x + off.x + s.x,
+      y: refs.clawPos.y + off.y - a.grip.creep - (Math.abs(s.x) + Math.abs(s.z)) * 0.18,
+      z: refs.clawPos.z + off.z + s.z,
+    })
+    _tiltQ.setFromEuler(_tiltE).multiply(rotation)
+    body.setNextKinematicRotation(_tiltQ)
   }
 }

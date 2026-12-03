@@ -1,64 +1,59 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { PHYSICS } from '../config/gameConfig'
-import { useGameStore } from '../store/gameStore'
+import { CLAW, PHYSICS } from '../config/gameConfig'
 import { refs } from '../store/refs'
 import { toyRegistry } from './Toys'
 
 const COLOR_IDLE = new THREE.Color('#9fd8ff')
-const COLOR_LOCK = new THREE.Color('#ffd257')
+const COLOR_CENTER = new THREE.Color('#91f7bc')
+const COLOR_EDGE = new THREE.Color('#ffd257')
 
-/**
- * Aim assist: a translucent projection ring on the pit floor directly under the claw.
- * Opacity grows as the claw descends; the ring turns gold when a toy sits within
- * catch range (a hint, not a guarantee — slipping can still happen).
- */
+/** Projects the claw's aim onto the pile using the same estimate as the descent. */
 export function AimAssist() {
   const ring = useRef<THREE.Mesh>(null)
   const dot = useRef<THREE.Mesh>(null)
+  const bite = useRef<THREE.Mesh>(null)
 
   useFrame(() => {
     const mesh = ring.current
     const dotMesh = dot.current
     if (!mesh || !dotMesh) return
-    const st = useGameStore.getState()
-    const status = st.status
-    const inAimPhase =
-      status === 'READY' ||
-      status === 'MOVING' ||
-      status === 'CAMERA_SNAP' ||
-      (status === 'GRABBING' && (refs.grabPhase === 'descend' || refs.grabPhase === 'close'))
-    const visible = st.settings.aimAssist && inAimPhase
-    mesh.visible = visible
-    dotMesh.visible = visible
-    if (!visible) return
+    const gripRing = bite.current
+    if (gripRing) {
+      const age = (performance.now() - refs.clawShakeAt) / 240
+      const held = refs.grabPhase === 'ascend' && refs.clawShakeAt > 0 && age >= 0 && age < 1
+        ? toyRegistry.get(refs.candidateToyId)
+        : undefined
+      gripRing.visible = Boolean(held)
+      if (held) {
+        const p = held.translation()
+        gripRing.position.set(p.x, p.y + 0.03, p.z)
+        gripRing.scale.setScalar(1 + age * 0.20)
+        const material = gripRing.material as THREE.MeshBasicMaterial
+        material.opacity = (1 - age) * 0.42
+      }
+    }
+    mesh.visible = refs.aimVisible
+    dotMesh.visible = refs.aimVisible
+    if (!refs.aimVisible) return
 
     const { x, z, y } = refs.clawPos
-    mesh.position.set(x, PHYSICS.floorY + 0.015, z)
-    dotMesh.position.set(x, PHYSICS.floorY + 0.016, z)
+    const target = refs.aimTarget
+    const aimY = target?.surface ?? PHYSICS.floorY
+    mesh.position.set(x, aimY + 0.015, z)
+    dotMesh.position.set(x, aimY + 0.016, z)
 
     // Fade in as the claw gets closer to the floor
-    const drop = THREE.MathUtils.clamp(1 - (y - 0.0) / 0.95, 0, 1)
+    const drop = 1 - THREE.MathUtils.clamp((y - CLAW.bottomY) / (CLAW.restY - CLAW.bottomY), 0, 1)
     const mat = mesh.material as THREE.MeshBasicMaterial
     const dotMat = dotMesh.material as THREE.MeshBasicMaterial
     mat.opacity = 0.3 + drop * 0.45
 
-    // Catchable hint: any in-box toy close enough to the claw center
-    let locked = false
-    for (const toy of st.toys) {
-      if (toy.status !== 'inBox') continue
-      const body = toyRegistry.get(toy.id)
-      if (!body) continue
-      const p = body.translation()
-      if (Math.hypot(p.x - x, p.z - z) < 0.12) {
-        locked = true
-        break
-      }
-    }
-    mat.color.copy(locked ? COLOR_LOCK : COLOR_IDLE)
-    dotMat.color.copy(locked ? COLOR_LOCK : COLOR_IDLE)
-    dotMat.opacity = locked ? 0.65 : 0.3
+    const color = target?.zone === 'center' ? COLOR_CENTER : target ? COLOR_EDGE : COLOR_IDLE
+    mat.color.copy(color)
+    dotMat.color.copy(color)
+    dotMat.opacity = target ? 0.65 : 0.3
   })
 
   return (
@@ -70,6 +65,10 @@ export function AimAssist() {
       <mesh ref={dot} rotation={[-Math.PI / 2, 0, 0]} visible={false}>
         <circleGeometry args={[0.03, 24]} />
         <meshBasicMaterial transparent depthWrite={false} toneMapped={false} />
+      </mesh>
+      <mesh ref={bite} rotation={[-Math.PI / 2, 0, 0]} visible={false}>
+        <ringGeometry args={[0.142, 0.153, 48]} />
+        <meshBasicMaterial color={COLOR_EDGE} transparent depthWrite={false} toneMapped={false} />
       </mesh>
     </>
   )

@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useFrame, useLoader } from '@react-three/fiber'
-import { BallCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier'
+import { RoundCuboidCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier'
 import * as THREE from 'three'
-import { PHYSICS, TOY, TOY_TYPE_MAP, TOY_TYPES, type ToyTypeDef } from '../config/gameConfig'
-import { toyBodies, useGameStore } from '../store/gameStore'
+import { TOY, TOY_TYPE_MAP, TOY_TYPES, type ToyTypeDef } from '../config/gameConfig'
+import { toyBodies, useGameStore, type ToyMeta } from '../store/gameStore'
 import { buildCobblemonGeometry } from './cobblemonGeometry'
+import { prizeColliderArgs } from './prizeCollider'
 
 /** Grab controller manipulates toy rigid bodies directly through this registry */
 export const toyRegistry = new Map<number, RapierRigidBody>()
@@ -21,7 +22,7 @@ const _s = new THREE.Vector3()
 const _base = new THREE.Matrix4()
 
 /** Physics and collection state are independent of the species' visual geometry. */
-function ToyBody({ id, spawn }: { id: number; spawn: [number, number] }) {
+function ToyBody({ id, spawn, args }: Pick<ToyMeta, 'id' | 'spawn'> & { args: ReturnType<typeof prizeColliderArgs> }) {
   const status = useGameStore((s) => s.toys.find((t) => t.id === id)?.status)
   const [gone, setGone] = useState(false)
   const bodyRef = useRef<RapierRigidBody | null>(null)
@@ -88,17 +89,18 @@ function ToyBody({ id, spawn }: { id: number; spawn: [number, number] }) {
         }
       }}
       colliders={false}
-      position={[spawn[0], PHYSICS.floorY + TOY.radius + 0.35 + (id % 5) * 0.16, spawn[1]]}
+      position={spawn}
       userData={{ toyId: id }}
+      ccd
       linearDamping={0.4}
       angularDamping={0.6}
     >
-      <BallCollider args={[TOY.radius]} density={TOY.density} />
+      <RoundCuboidCollider args={args} mass={TOY.mass} friction={0.68} restitution={0.08} />
     </RigidBody>
   )
 }
 
-class CobblemonLoader extends THREE.Loader<THREE.BufferGeometry> {
+export class CobblemonLoader extends THREE.Loader<THREE.BufferGeometry> {
   load(
     url: string,
     onLoad: (geometry: THREE.BufferGeometry) => void,
@@ -119,25 +121,13 @@ class CobblemonLoader extends THREE.Loader<THREE.BufferGeometry> {
 
 export function clearPokemonAssets() {
   for (const pokemon of TOY_TYPES) {
-    useLoader.clear(CobblemonLoader, `${BASE_URL}${pokemon.model}`)
-    useLoader.clear(THREE.TextureLoader, `${BASE_URL}${pokemon.texture}`)
+    if (pokemon.model) useLoader.clear(CobblemonLoader, `${BASE_URL}${pokemon.model}`)
+    if (pokemon.texture) useLoader.clear(THREE.TextureLoader, `${BASE_URL}${pokemon.texture}`)
   }
 }
 
-/** One instance group per visible species shares geometry, texture and draw calls. */
-function PokemonInstances({ pokemon, ids }: { pokemon: ToyTypeDef; ids: number[] }) {
-  const textureUrl = `${BASE_URL}${pokemon.texture}`
-  const geometryUrl = `${BASE_URL}${pokemon.model}`
-  const texture = useLoader(THREE.TextureLoader, textureUrl)
-  const geometry = useLoader(CobblemonLoader, geometryUrl)
+function ToyInstances({ ids, children }: { ids: number[]; children: ReactNode }) {
   const meshRef = useRef<THREE.InstancedMesh>(null)
-
-  useEffect(() => {
-    texture.colorSpace = THREE.SRGBColorSpace
-    texture.magFilter = THREE.NearestFilter
-    texture.minFilter = THREE.NearestMipmapLinearFilter
-    texture.needsUpdate = true
-  }, [texture])
 
   useFrame(() => {
     const mesh = meshRef.current
@@ -161,37 +151,71 @@ function PokemonInstances({ pokemon, ids }: { pokemon: ToyTypeDef; ids: number[]
   })
 
   return (
-    <instancedMesh ref={meshRef} args={[geometry, undefined, ids.length]} castShadow frustumCulled={false}>
-      <meshStandardMaterial map={texture} alphaTest={0.5} roughness={0.85} side={THREE.DoubleSide} />
+    <instancedMesh ref={meshRef} args={[undefined, undefined, ids.length]} castShadow receiveShadow frustumCulled={false}>
+      {children}
+    </instancedMesh>
+  )
+}
+
+function TexturedPrize({ texture }: { texture: THREE.Texture }) {
+  return (
+    <>
+      <meshStandardMaterial map={texture} alphaTest={0.5} roughness={0.85} shadowSide={THREE.FrontSide} />
       <meshDepthMaterial
         attach="customDepthMaterial"
         depthPacking={THREE.RGBADepthPacking}
         map={texture}
         alphaTest={0.5}
-        side={THREE.DoubleSide}
       />
-    </instancedMesh>
+    </>
+  )
+}
+
+function configurePixelTexture(texture: THREE.Texture) {
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.magFilter = THREE.NearestFilter
+  texture.minFilter = THREE.NearestMipmapLinearFilter
+  texture.needsUpdate = true
+}
+
+function ModelPokemonInstances({ model, texturePath, toys }: { model: string; texturePath: string; toys: ToyMeta[] }) {
+  const geometry = useLoader(CobblemonLoader, `${BASE_URL}${model}`)
+  const texture = useLoader(THREE.TextureLoader, `${BASE_URL}${texturePath}`)
+  useEffect(() => configurePixelTexture(texture), [texture])
+  const collider = useMemo(() => {
+    geometry.computeBoundingBox()
+    return prizeColliderArgs(geometry.boundingBox!)
+  }, [geometry])
+  const ids = useMemo(() => toys.map(({ id }) => id), [toys])
+
+  return (
+    <>
+      {toys.map(({ id, spawn }) => <ToyBody key={id} id={id} spawn={spawn} args={collider} />)}
+      <ToyInstances ids={ids}>
+        <primitive object={geometry} attach="geometry" />
+        <TexturedPrize texture={texture} />
+      </ToyInstances>
+    </>
   )
 }
 
 export function Toys() {
   const toys = useGameStore((s) => s.toys)
   const groups = useMemo(() => {
-    const idsBySpecies = new Map<string, number[]>()
-    for (const { id, type } of toys) {
-      const ids = idsBySpecies.get(type)
-      if (ids) ids.push(id)
-      else idsBySpecies.set(type, [id])
+    const visuals = new Map<string, { pokemon: ToyTypeDef; toys: ToyMeta[] }>()
+    for (const toy of toys) {
+      const pokemon = TOY_TYPE_MAP[toy.type]
+      const visual = `${pokemon.model}|${pokemon.texture}`
+      const group = visuals.get(visual)
+      if (group) group.toys.push(toy)
+      else visuals.set(visual, { pokemon, toys: [toy] })
     }
-    return idsBySpecies
+    return visuals
   }, [toys])
   return (
     <>
-      {toys.map((t) => (
-        <ToyBody key={t.id} id={t.id} spawn={t.spawn} />
-      ))}
-      {Array.from(groups, ([type, ids]) => (
-        <PokemonInstances key={type} pokemon={TOY_TYPE_MAP[type]} ids={ids} />
+      {Array.from(groups, ([visual, group]) => (
+        <ModelPokemonInstances key={visual} model={group.pokemon.model} texturePath={group.pokemon.texture} toys={group.toys} />
       ))}
     </>
   )
