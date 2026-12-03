@@ -4,10 +4,11 @@ import { sound } from '../audio/soundManager'
 import { useT } from '../i18n'
 import { refs } from '../store/refs'
 import { GRIP, COIN, TOY_TYPE_MAP, type ToyTypeKey } from '../config/gameConfig'
-import { createShareCard, downloadDataUrl } from '../utils/shareCard'
+import { createShareCard, downloadShareCard } from '../utils/shareCard'
 import { PokemonPreview } from './PokemonPreview'
+import './result-theme.css'
 
-const burstColors = ['#ffe18c', '#ff86b1', '#9ee9ff', '#c9ffa5']
+const burstColors = ['#f3c97a', '#fa6a70', '#9ce4c7', '#fff5dc']
 
 function CapturedPokemon({ prizes, newPokemon }: { prizes: ToyTypeKey[]; newPokemon: ToyTypeKey[] }) {
   const t = useT()
@@ -221,15 +222,15 @@ export function ResultModal() {
         {ok && (
           <button
             className="share-link"
-            onClick={() => {
+            onClick={async () => {
               sound.play('click')
-              const url = createShareCard({
+              const card = await createShareCard({
                 title: multi ? t.result.multiTitle(prizes.length) : t.result.successTitle,
                 toyLine: t.share.toyLine(successes),
                 statLine: t.share.statLine(t.result.seconds((resultInfo.timeMs / 1000).toFixed(1))),
                 footer: t.share.footer,
               })
-              downloadDataUrl(url, 'claw-share.png')
+              if (card) downloadShareCard(card)
             }}
           >
             📤 {t.share.button}

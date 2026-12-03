@@ -8,6 +8,7 @@ import { refs } from '../store/refs'
 import { useGameStore } from '../store/gameStore'
 import { supportsWebP } from '../utils/capabilities'
 import { CabinetSkin } from './CabinetSkin'
+import { CABINET_GLASS_LAYER, makeCabinetGlass } from './cabinetGlass'
 
 export function boxModelUrl(): string {
   return supportsWebP() ? ASSETS.box.webp : ASSETS.box.fallback
@@ -27,17 +28,24 @@ export function Machine() {
 
   const { model, shellMaterials } = useMemo(() => {
     const model = scene.clone(true)
-    const body = new THREE.MeshStandardMaterial({ color: '#a7a49b', roughness: 0.62, metalness: 0.08 })
-    const floor = new THREE.MeshStandardMaterial({ color: '#515448', roughness: 0.88 })
-    const button = new THREE.MeshStandardMaterial({ color: '#9e2357', roughness: 0.42 })
-    const stick = new THREE.MeshStandardMaterial({ color: '#34294c', roughness: 0.46 })
+    const body = new THREE.MeshStandardMaterial({ color: '#ded7c8', roughness: 0.62, metalness: 0.08 })
+    const floor = new THREE.MeshStandardMaterial({ color: '#425954', roughness: 0.88 })
+    const button = new THREE.MeshStandardMaterial({ color: '#fa6a70', roughness: 0.42 })
+    const stick = new THREE.MeshStandardMaterial({ color: '#49304c', roughness: 0.46 })
+    const glass = makeCabinetGlass(1)
+    const chuteGlass = makeCabinetGlass(0.48)
     model.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return
       if (object.name === 'body') object.material = body
       if (object.name === 'dimian') object.material = floor
       if (object.name === 'btn' || object.name === 'btn.001') object.material = button
       if (object.name === 'hand') object.material = stick
+      if (object.name === 'other' || object.name === 'box' || object.name === 'Plane') {
+        object.material = object.name === 'other' ? glass : chuteGlass
+        object.layers.set(CABINET_GLASS_LAYER)
+      }
       const materials = Array.isArray(object.material) ? object.material : [object.material]
+      if (materials.every((material) => material.transparent && material.opacity === 0)) object.visible = false
       object.castShadow = false
       // The roof and side glass should stay clear when a prize passes behind them.
       object.receiveShadow = materials.some((material) => !material.transparent)
@@ -45,7 +53,7 @@ export function Machine() {
     hand.current = model.getObjectByName('hand') ?? null
     btn.current = model.getObjectByName('btn') ?? null
     if (btn.current) btnBaseY.current = btn.current.position.y
-    return { model, shellMaterials: [body, floor, button, stick] }
+    return { model, shellMaterials: [body, floor, button, stick, glass, chuteGlass] }
   }, [scene])
   useEffect(() => () => shellMaterials.forEach((material) => material.dispose()), [shellMaterials])
 
@@ -110,11 +118,15 @@ export function Machine() {
       <primitive object={model} />
       <CabinetSkin />
       {/* Coin slot: golden panel over the model's coin-slot texture + vertical coin slit */}
-      <mesh position={[COIN_SLOT.x, COIN_SLOT.y, COIN_SLOT.z]}>
-        <boxGeometry args={[0.1, 0.22, 0.014]} />
-        <meshStandardMaterial color="#d8b04a" metalness={0.7} roughness={0.3} />
+      <mesh position={[COIN_SLOT.x, COIN_SLOT.y, COIN_SLOT.z - 0.006]}>
+        <boxGeometry args={[0.14, 0.26, 0.012]} />
+        <meshStandardMaterial color="#25464a" metalness={0.25} roughness={0.52} />
       </mesh>
-      <mesh position={[COIN_SLOT.x, COIN_SLOT.y, COIN_SLOT.z + 0.008]}>
+      <mesh position={[COIN_SLOT.x, COIN_SLOT.y, COIN_SLOT.z + 0.002]}>
+        <boxGeometry args={[0.1, 0.22, 0.014]} />
+        <meshStandardMaterial color="#d8b461" metalness={0.6} roughness={0.36} />
+      </mesh>
+      <mesh position={[COIN_SLOT.x, COIN_SLOT.y, COIN_SLOT.z + 0.012]}>
         <boxGeometry args={[0.02, 0.104, 0.006]} />
         <meshStandardMaterial color="#17120a" roughness={0.9} />
       </mesh>

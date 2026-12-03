@@ -79,11 +79,11 @@ export const TIMING = {
 export const RENDER = {
   maxDpr: 1.5,
   lowDpr: 1.0,
-  minimapMaxSize: 200,
-  cameraTarget: [0, 0.45, 0] as [number, number, number],
-  cameraRadius: 4.6,
+  minimapMaxSize: 168,
+  cameraTarget: [0, 0.34, 0] as [number, number, number],
+  cameraRadius: 6.85,
   cameraMinDistance: 3.2,
-  cameraMaxDistance: 6.5,
+  cameraMaxDistance: 8.6,
   cameraPolar: [Math.PI * 0.28, Math.PI * 0.52] as [number, number],
   loadTimeoutMs: 15000,
 }

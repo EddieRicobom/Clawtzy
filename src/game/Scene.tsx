@@ -75,13 +75,13 @@ export function Scene() {
 
   return (
     <>
-      <color attach="background" args={['#150d2e']} />
-      <fog attach="fog" args={['#0c0722', 13, 30]} />
-      <hemisphereLight args={['#dae4ff', '#403052', 1.35]} />
+      <color attach="background" args={['#101623']} />
+      <fog attach="fog" args={['#101623', 10, 24]} />
+      <hemisphereLight args={['#dceeed', '#394150', 1.6]} />
       <directionalLight
         position={[1.1, 5.1, 0.95]}
         color="#fff1df"
-        intensity={2.65}
+        intensity={2.85}
         castShadow={quality === 'high'}
         shadow-mapSize={[512, 512]}
         shadow-bias={-0.00025}
@@ -91,7 +91,7 @@ export function Scene() {
         {/* Fit the shadow map to the claw, prize bed, and chute. */}
         <orthographicCamera attach="shadow-camera" args={[-1.5, 1.5, 1.9, -1.55, 2.55, 6.4]} />
       </directionalLight>
-      <pointLight position={[-0.4, 1.55, 0.55]} color="#b9d2ff" intensity={1.8} distance={3.5} />
+      <pointLight position={[-0.45, 1.7, 0.95]} color="#d2f5eb" intensity={2.1} distance={3.5} />
       <Stage />
       <PerfMonitor />
       <ShadowController />

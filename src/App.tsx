@@ -3,6 +3,7 @@ import { Canvas } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import { ASSETS, RENDER } from './config/gameConfig'
 import { Scene } from './game/Scene'
+import { CABINET_GLASS_LAYER } from './game/cabinetGlass'
 import { clearPokemonAssets } from './game/Toys'
 import { clearInterrupted, markInterrupted, useGameStore } from './store/gameStore'
 import { detectWebGL } from './utils/capabilities'
@@ -126,13 +127,14 @@ export default function App() {
           shadows={quality === 'high' ? 'percentage' : false}
           dpr={quality === 'high' ? Math.min(window.devicePixelRatio, RENDER.maxDpr) : RENDER.lowDpr}
           camera={{
-            position: [0, 1.7, RENDER.cameraRadius],
+            position: [0, 2.02, RENDER.cameraRadius],
             fov: 45,
             near: 0.1,
             far: 60,
           }}
-          gl={{ toneMappingExposure: 1.35, powerPreference: 'high-performance', stencil: false }}
-          onCreated={({ gl }) => {
+          gl={{ toneMappingExposure: 1.2, powerPreference: 'high-performance', stencil: false }}
+          onCreated={({ gl, camera }) => {
+            camera.layers.enable(CABINET_GLASS_LAYER)
             gl.domElement.addEventListener('webglcontextlost', (e) => {
               e.preventDefault()
               fatalError('contextLost')

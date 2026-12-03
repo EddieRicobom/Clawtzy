@@ -24,9 +24,7 @@ export function LoadingScreen({ onRetry }: { onRetry: () => void }) {
   return (
     <div className="screen loading-screen" role="status" aria-live="polite">
       <h1 className="game-title">{t.title}</h1>
-      <div className="loader-claw" aria-hidden>
-        🕹️
-      </div>
+      <div className="loader-claw arcade-mark" aria-hidden="true" />
       {!hasError && (
         <>
           <div className="progress-track">

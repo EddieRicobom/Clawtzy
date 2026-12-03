@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  AmbientLight, DirectionalLight, MeshStandardMaterial, NearestFilter,
-  OrthographicCamera, Scene, SRGBColorSpace, TextureLoader, WebGLRenderer,
+  ACESFilmicToneMapping, AmbientLight, Box3, DirectionalLight, MeshStandardMaterial, NearestFilter,
+  OrthographicCamera, Scene, SRGBColorSpace, TextureLoader, Vector3, WebGLRenderer,
 } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import type { ToyTypeDef } from '../config/gameConfig'
@@ -36,6 +36,8 @@ export function PokemonPreview({ pokemon, onSettled }: { pokemon: ToyTypeDef; on
       setStatus('error')
       return
     }
+    renderer.toneMapping = ACESFilmicToneMapping
+    renderer.toneMappingExposure = 1.2
     frame.append(canvas)
 
     const draw = () => renderer.render(scene, camera)
@@ -45,11 +47,16 @@ export function PokemonPreview({ pokemon, onSettled }: { pokemon: ToyTypeDef; on
     controls.maxZoom = 2.4
     controls.update()
     controls.addEventListener('change', draw)
-    const resize = new ResizeObserver(() => {
-      const { width, height } = frame.getBoundingClientRect()
+    let verticalExtent = 1
+    let horizontalExtent = 1
+    const sinePitch = camera.position.y / camera.position.length()
+    const cosinePitch = Math.sqrt(1 - sinePitch * sinePitch)
+    function resizePreview() {
+      const width = frame.clientWidth
+      const height = frame.clientHeight
       if (!width || !height) return
       const aspect = width / height
-      const halfHeight = 1.22 / Math.min(aspect, 1)
+      const halfHeight = Math.max(verticalExtent, horizontalExtent / aspect) * 1.16
       camera.top = halfHeight
       camera.bottom = -halfHeight
       camera.left = -halfHeight * aspect
@@ -58,12 +65,13 @@ export function PokemonPreview({ pokemon, onSettled }: { pokemon: ToyTypeDef; on
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5))
       renderer.setSize(width, height, false)
       draw()
-    })
+    }
+    const resize = new ResizeObserver(resizePreview)
     resize.observe(frame)
 
-    const key = new DirectionalLight(2.4)
+    const key = new DirectionalLight('#fff2dd', 2.25)
     key.position.set(3, 4, 4)
-    scene.add(new AmbientLight(0xffffff, 2.1), key)
+    scene.add(new AmbientLight('#d9efeb', 1.45), key)
     const material = new MeshStandardMaterial({ alphaTest: 0.5, roughness: 0.85 })
     let rig: ReturnType<typeof buildCobblemonRig> | undefined
     let frameId = 0
@@ -92,11 +100,14 @@ export function PokemonPreview({ pokemon, onSettled }: { pokemon: ToyTypeDef; on
       const loadedRig = rig
       loadedRig.object.rotation.y = Math.PI
       scene.add(loadedRig.object)
+      const { x, y, z } = new Box3().setFromObject(loadedRig.object, true).getSize(new Vector3())
+      horizontalExtent = Math.hypot(x, z) * 0.5
+      verticalExtent = y * 0.5 * cosinePitch + horizontalExtent * sinePitch
       turnRef.current = (angle) => {
         loadedRig.object.rotation.y += angle
         draw()
       }
-      draw()
+      resizePreview()
       setStatus('ready')
 
       if (!animation || !idleAnimation) return

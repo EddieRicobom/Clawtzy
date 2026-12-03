@@ -3,9 +3,6 @@ import { refs } from '../store/refs'
 import { useGameStore } from '../store/gameStore'
 import { useT } from '../i18n'
 
-const SIZE = 120
-const KNOB = 52
-
 /** Bottom-left virtual joystick: continuous angle + magnitude (FR-201/202/204/205) */
 export function Joystick() {
   const baseRef = useRef<HTMLDivElement>(null)
@@ -38,7 +35,8 @@ export function Joystick() {
       }
       refs.joystick.x = dx
       refs.joystick.y = dy
-      knob.style.transform = `translate(${dx * (SIZE - KNOB) * 0.5}px, ${dy * (SIZE - KNOB) * 0.5}px)`
+      const travel = (rect.width - knob.offsetWidth) * 0.5
+      knob.style.transform = `translate(${dx * travel}px, ${dy * travel}px)`
       knob.classList.toggle('active', mag > 0.02)
     }
 
@@ -62,7 +60,7 @@ export function Joystick() {
     const onZoneDown = (e: PointerEvent) => {
       if (!useGameStore.getState().settings.joystickFollow) return
       if (activePointer.current != null) return
-      const half = SIZE / 2
+      const half = base.offsetWidth / 2
       base.style.left = `${e.clientX - half}px`
       base.style.top = `${e.clientY - half}px`
       base.style.right = 'auto'
@@ -117,15 +115,14 @@ export function Joystick() {
         className="joystick"
         role="application"
         aria-label={t.hud.joystickAria}
-        style={{ width: SIZE, height: SIZE }}
       >
-      <div className="joystick-cross" aria-hidden>
-        <span>▲</span>
-        <span>▶</span>
-        <span>▼</span>
-        <span>◀</span>
-      </div>
-        <div ref={knobRef} className="joystick-knob" style={{ width: KNOB, height: KNOB }} />
+        <div className="joystick-cross" aria-hidden>
+          <span>▲</span>
+          <span>▶</span>
+          <span>▼</span>
+          <span>◀</span>
+        </div>
+        <div ref={knobRef} className="joystick-knob" />
       </div>
     </>
   )

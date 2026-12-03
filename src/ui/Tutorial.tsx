@@ -17,9 +17,8 @@ export function Tutorial() {
         <div className="tutorial-icon" aria-hidden>
           {cur.icon}
         </div>
-        <h2>
-          {t.tutorial.stepOf(step + 1, steps.length)} · {cur.title}
-        </h2>
+        <p className="tutorial-progress">{t.tutorial.stepOf(step + 1, steps.length)}</p>
+        <h2>{cur.title}</h2>
         <p>{cur.text}</p>
         <div className="tutorial-dots" aria-hidden>
           {steps.map((_, i) => (

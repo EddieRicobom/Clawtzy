@@ -25,9 +25,8 @@ export function HUD() {
   const slipFlash = useGameStore((s) => s.slipFlash)
   const clearSlipFlash = useGameStore((s) => s.clearSlipFlash)
   const resultInfo = useGameStore((s) => s.resultInfo)
-  const attempts2 = useGameStore((s) => s.attempts)
   const t = useT()
-  const [vw, setVw] = useState(() => window.innerWidth)
+  const [viewport, setViewport] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }))
   const [menuOpen, setMenuOpen] = useState(false)
   const nextView = useRef(-1)
 
@@ -55,7 +54,7 @@ export function HUD() {
   }, [slipFlash, clearSlipFlash])
 
   useEffect(() => {
-    const onResize = () => setVw(window.innerWidth)
+    const onResize = () => setViewport({ width: window.innerWidth, height: window.innerHeight })
     window.addEventListener('resize', onResize)
     window.addEventListener('orientationchange', onResize)
     return () => {
@@ -64,17 +63,22 @@ export function HUD() {
     }
   }, [])
 
-  const mm = minimapLayout(vw)
+  const mm = minimapLayout(viewport.width, viewport.height)
   const canPause = status === 'READY' || status === 'MOVING' || status === 'UNPAID'
 
   return (
     <>
-      <div className="hud-top">
-        <div className="hud-left" aria-live="polite">
-          <span className={`hud-chip hide-mobile status-${status.toLowerCase()}`}>
+      <header className="hud-top">
+        <h1 className="hud-brand">
+          <span className="arcade-mark" aria-hidden="true" />{t.title}
+        </h1>
+        <div className="hud-left">
+          <span className={`hud-chip hud-status status-${status.toLowerCase()}`} role="status">
             {t.status[status] ?? status}
           </span>
-          <span className="hud-chip coin-chip">{t.hud.coins(coins)}</span>
+          <span className="hud-chip coin-chip" aria-label={t.hud.coins(coins)}>
+            <span className="coin-token" aria-hidden="true" />{coins}
+          </span>
           <button
             className="hud-chip star-chip"
             aria-label={t.album.title}
@@ -83,21 +87,12 @@ export function HUD() {
               openOverlay('album')
             }}
           >
-            ⭐ {stars}
+            <span>{t.album.title}</span>
+            <strong>★ {stars}</strong>
           </button>
           <span className="hud-chip hide-mobile">{t.hud.grabs(attempts)}</span>
           <span className="hud-chip hide-mobile">{t.hud.wins(successes)}</span>
           <span className="hud-chip">{t.hud.left(remainingToys(toys))}</span>
-          {successes > 0 && (
-            <div className="collection-bar" aria-label={t.hud.wins(successes)}>
-              {Array.from({ length: Math.min(successes, 8) }).map((_, i) => (
-                <span key={i} className="collect-dog" aria-hidden>
-                  🐶
-                </span>
-              ))}
-              {successes > 8 && <span className="collect-more">+{successes - 8}</span>}
-            </div>
-          )}
         </div>
         <div className="hud-right">
           <button
@@ -109,7 +104,8 @@ export function HUD() {
               refs.viewRequest = nextView.current
             }}
           >
-            🎥<i className="btn-label">{t.hud.view}</i>
+            <span className="hud-tool-icon view-icon" aria-hidden="true" />
+            <span className="btn-label">{t.hud.view}</span>
           </button>
           <button
             className="icon-btn"
@@ -121,7 +117,8 @@ export function HUD() {
               shakeMachine()
             }}
           >
-            🫨<i className="btn-label">{t.hud.shake}</i>
+            <span className="hud-tool-icon shake-icon" aria-hidden="true">≋</span>
+            <span className="btn-label">{t.hud.shake}</span>
           </button>
           <button
             className="icon-btn"
@@ -133,7 +130,8 @@ export function HUD() {
               pause()
             }}
           >
-            ⏸<i className="btn-label">{t.hud.pause}</i>
+            <span className="hud-tool-icon pause-icon" aria-hidden="true" />
+            <span className="btn-label">{t.hud.pause}</span>
           </button>
           <button
             className="icon-btn"
@@ -144,7 +142,8 @@ export function HUD() {
               setMenuOpen((v) => !v)
             }}
           >
-            ⋯<i className="btn-label">{t.hud.more}</i>
+            <span className="hud-tool-icon more-icon" aria-hidden="true">···</span>
+            <span className="btn-label">{t.hud.more}</span>
           </button>
           {menuOpen && (
             <div className="hud-menu" role="menu">
@@ -179,7 +178,7 @@ export function HUD() {
             </div>
           )}
         </div>
-      </div>
+      </header>
       {achievementFlash && (
         <div className="achievement-toast" role="status">
           🏆 {t.album.achv[achievementFlash]?.name ?? achievementFlash}
@@ -191,8 +190,8 @@ export function HUD() {
         </div>
       )}
       {resultInfo?.result === 'success' && (
-        <div key={attempts2} className="coin-fly" aria-hidden>
-          🪙
+        <div key={attempts} className="coin-fly" aria-hidden>
+          <span className="coin-token" />
         </div>
       )}
       {bonusVisible && (
@@ -207,6 +206,7 @@ export function HUD() {
           aria-label={t.hud.minimapAria}
           style={{ width: mm.size, height: mm.size, top: mm.top, right: mm.right }}
         >
+          <span className="minimap-caption" aria-hidden="true">{t.hud.minimapLabel}</span>
           {settings.aimAssist && (
             <div className="minimap-legend" aria-hidden="true">
               <span><i />{t.hud.aimCenter}</span>

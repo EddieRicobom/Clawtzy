@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { OrbitControls } from '@react-three/drei'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { RENDER, TIMING } from '../config/gameConfig'
@@ -32,6 +32,9 @@ type CineMode = 'none' | 'coin' | 'carry'
  * with cinematic direction: push in for coin-slot close-up on coin, follow the claw carrying the toy to the exit.
  */
 export function CameraRig() {
+  const { width, height } = useThree((state) => state.size)
+  const framing = Math.max(1, (0.56 * height) / Math.max(1, width))
+  const previousFraming = useRef(1)
   const controls = useRef<OrbitControlsImpl>(null)
   const snap = useRef<{ active: boolean; from: number; to: number; start: number } | null>(null)
   const viewAnim = useRef<{ active: boolean; from: THREE.Vector3; to: THREE.Vector3; start: number } | null>(null)
@@ -42,6 +45,20 @@ export function CameraRig() {
   }>({ mode: 'none', saved: null, returning: false })
   const tmpPos = useRef(new THREE.Vector3())
   const tmpTgt = useRef(new THREE.Vector3())
+
+  useLayoutEffect(() => {
+    const orbit = controls.current
+    if (!orbit || framing === previousFraming.current) return
+    const ratio = framing / previousFraming.current
+    previousFraming.current = framing
+    const saved = cine.current.saved
+    if (saved) {
+      saved.pos.sub(saved.target).multiplyScalar(ratio).add(saved.target)
+    } else {
+      orbit.object.position.sub(orbit.target).multiplyScalar(ratio).add(orbit.target)
+      orbit.update()
+    }
+  }, [framing])
 
   useEffect(() => {
     const c = controls.current
@@ -189,7 +206,7 @@ export function CameraRig() {
       target={RENDER.cameraTarget}
       enablePan={false}
       minDistance={RENDER.cameraMinDistance}
-      maxDistance={RENDER.cameraMaxDistance}
+      maxDistance={RENDER.cameraMaxDistance * framing}
       minPolarAngle={RENDER.cameraPolar[0]}
       maxPolarAngle={RENDER.cameraPolar[1]}
       enableDamping

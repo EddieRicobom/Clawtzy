@@ -35,7 +35,7 @@ export function StartButton() {
         </div>
       )}
       <button
-        className={`start-btn${grabbing ? ' grabbing' : ''}${hintOn && unpaid ? ' attention' : ''}`}
+        className={`start-btn${unpaid ? ' insert-coin' : ''}${grabbing ? ' grabbing' : ''}${hintOn && unpaid ? ' attention' : ''}`}
         disabled={!enabled}
         aria-label={unpaid ? t.start.insert : t.start.aria}
         aria-disabled={!enabled}
@@ -52,7 +52,8 @@ export function StartButton() {
           }
         }}
       >
-        {grabbing ? t.start.grabbing : unpaid ? t.start.insert : t.start.label}
+        <span className={unpaid ? 'coin-token' : 'start-arrow'} aria-hidden="true" />
+        <span>{grabbing ? t.start.grabbing : unpaid ? t.start.insert : t.start.label}</span>
       </button>
     </>
   )

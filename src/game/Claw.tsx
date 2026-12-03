@@ -29,13 +29,23 @@ export function Claw() {
   const { actions, mixer } = useAnimations(animations, group)
 
   const model = useMemo(() => {
-    scene.traverse((o: any) => {
-      if (o.isMesh) {
-        o.castShadow = true
-        o.frustumCulled = false
-      }
+    scene.traverse((object) => {
       // Hide built-in collision helper boxes from the model
-      if (/^cube\d/.test(o.name)) o.visible = false
+      if (/^cube\d/.test(object.name)) {
+        object.visible = false
+        return
+      }
+      if (!(object instanceof THREE.Mesh)) return
+      object.castShadow = true
+      object.frustumCulled = false
+      const housing = object.name === 'top-box'
+      const materials = Array.isArray(object.material) ? object.material : [object.material]
+      for (const material of materials) {
+        if (!(material instanceof THREE.MeshStandardMaterial)) continue
+        material.color.set(housing ? '#344a50' : '#c3d0cc')
+        material.metalness = housing ? 0.17 : 0.54
+        material.roughness = housing ? 0.57 : 0.31
+      }
     })
     rod.current = scene.getObjectByName('long') ?? null
     topBox.current = scene.getObjectByName('top-box') ?? null

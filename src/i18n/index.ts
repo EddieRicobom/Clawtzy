@@ -32,6 +32,7 @@ const en = {
     help: 'Help',
     settings: 'Settings',
     pause: 'Pause',
+    minimapLabel: 'Top view',
     minimapAria: 'Top-down minimap. The dot marks a centered target and the diamond marks an edge target.',
     aimCenter: 'Center',
     aimEdge: 'Edge',
@@ -94,7 +95,7 @@ const en = {
       collectAllPokemon: { name: 'Full House', desc: 'Catch every species in the Pokédex' },
     } as Record<string, { name: string; desc: string }>,
   },
-  start: { label: 'START', grabbing: 'Grabbing…', insert: 'INSERT 🪙', insertFirst: 'Insert a coin first!', skip: 'Skip ⏭', aria: 'Start grabbing' },
+  start: { label: 'Start', grabbing: 'Grabbing…', insert: 'Insert coin', insertFirst: 'Insert a coin first!', skip: 'Skip ⏭', aria: 'Start grabbing' },
   loading: {
     loader: 'Loading',
     progress: (p: number, item: string) => `${p}%${item ? ` · loading ${item}` : ''}`,
@@ -284,6 +285,7 @@ const zh: Dict = {
     help: '帮助',
     settings: '设置',
     pause: '暂停',
+    minimapLabel: '俯视图',
     minimapAria: '俯视小地图。圆点标记中心目标，菱形标记边缘目标。',
     aimCenter: '中心',
     aimEdge: '边缘',
@@ -346,7 +348,7 @@ const zh: Dict = {
       collectAllPokemon: { name: '全图鉴', desc: '捕获图鉴中的所有宝可梦' },
     } as Record<string, { name: string; desc: string }>,
   },
-  start: { label: 'START', grabbing: '抓取中…', insert: '投币 🪙', insertFirst: '先投币才能操作哦！', skip: '跳过 ⏭', aria: '开始抓取' },
+  start: { label: '开始', grabbing: '抓取中…', insert: '投币', insertFirst: '先投币才能操作哦！', skip: '跳过 ⏭', aria: '开始抓取' },
   loading: {
     loader: '加载中',
     progress: (p, item) => `${p}%${item ? ` · 正在加载 ${item}` : ''}`,

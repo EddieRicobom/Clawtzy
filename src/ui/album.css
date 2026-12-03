@@ -214,3 +214,93 @@ button.album-cell:hover { background: #4a3074; border-color: #ffd257; }
   min-height: 44px;
   font-size: 20px;
 }
+
+/* The collection is framed like a pocket-sized field scanner. */
+.album-backdrop .album-card {
+  width: min(760px, 100%);
+  gap: 14px;
+  padding: 22px clamp(14px, 3vw, 26px) 18px;
+  color: #fff5dc;
+  background: #101626;
+  border: 2px solid #597c78;
+  border-radius: 22px;
+  box-shadow: 0 18px 0 #090e19, 0 25px 55px #050812a6, inset 0 0 0 4px #263c48;
+}
+.album-header {
+  position: relative;
+  gap: 8px;
+  padding: 4px 42px 14px 0;
+  border-bottom: 1px solid #42625e;
+}
+.album-header::before {
+  content: '';
+  width: 34px;
+  height: 5px;
+  border-radius: 4px;
+  background: #fa6a70;
+  box-shadow: 42px 0 #f3c97a, 84px 0 #9ce4c7;
+}
+.album-header h2 { margin: 2px 0 0; color: #fff5dc; letter-spacing: .025em; }
+.album-totals { color: #bed6cd; font-size: .85rem; }
+.album-totals .album-stars { color: #f3c97a; font-size: .85rem; }
+.album-header progress { height: 7px; accent-color: #9ce4c7; }
+.album-header progress::-webkit-progress-bar { background: #263a41; border-radius: 8px; }
+.album-header progress::-webkit-progress-value { background: #9ce4c7; border-radius: 8px; }
+.album-toolbar input {
+  min-height: 42px;
+  border-color: #50716d;
+  border-radius: 8px;
+  background: #192b32;
+  color: #fff5dc;
+}
+.album-toolbar input::placeholder { color: #b4c9c1; opacity: 1; }
+.album-card :is(.album-filters button, .album-back, .album-preview-controls button, .album-backup-buttons button) {
+  border-color: #52726e;
+  border-radius: 8px;
+  background: #263e43;
+  color: #fff5dc;
+}
+.album-card .album-filters button[aria-pressed="true"] { background: #9ce4c7; border-color: #9ce4c7; color: #102725; }
+.album-card :is(button, input, summary, a):focus-visible { outline-color: #f3c97a; }
+.album-scroll, .album-detail { scrollbar-color: #719f91 transparent; }
+.album-scroll .album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 8px; }
+.album-grid .album-cell {
+  position: relative;
+  align-items: flex-start;
+  min-height: 88px;
+  gap: 4px;
+  padding: 10px;
+  text-align: left;
+  color: #fff5dc;
+  background: #223b40;
+  border: 1px solid #5b8e80;
+  border-radius: 9px;
+}
+.album-grid button.album-cell:hover { background: #2e5050; border-color: #9ce4c7; }
+.album-grid .album-cell::before { content: ''; position: absolute; top: 12px; right: 10px; width: 7px; height: 7px; border-radius: 50%; background: #9ce4c7; box-shadow: 0 0 8px #9ce4c788; }
+.album-grid .album-cell.locked { color: #a8bab5; background: #1a2930; border-color: #3b5353; }
+.album-grid .album-cell.locked::before { background: #687e79; box-shadow: none; }
+.album-card .album-number { color: #9ce4c7; font-size: .72rem; letter-spacing: .06em; }
+.album-grid .locked .album-number { color: #a0b6ac; }
+.album-cell b { font-size: .85rem; line-height: 1.15; }
+.album-cell > span:last-child { margin-top: auto; color: #c3d4ca; font-size: .72rem; }
+.album-backup { background: #192c32; border-color: #42625e; }
+.album-backup .album-backup-warning { color: #f3c97a; }
+.album-achievements-section { border-top: 1px solid #42625e; }
+.album-credits a { color: #bcebd6; }
+.album-detail-heading h3 { color: #fff5dc; }
+.album-card .album-preview {
+  border: 1px solid #668f81;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 50% 60%, #49675f 0, #243d3d 45%, #172b31 100%);
+  box-shadow: inset 0 0 0 5px #15272c;
+}
+.album-detail-facts { color: #d6e5d8; }
+@media (max-width: 420px) {
+  .album-backdrop .album-card { max-height: 92dvh; gap: 10px; padding: 16px 14px; border-radius: 17px; }
+  .album-header { gap: 5px; padding-bottom: 9px; }
+  .album-scroll .album-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .album-grid .album-cell { min-height: 82px; padding: 8px; }
+  .album-filters { width: 100%; }
+  .album-filters button { flex: 1; }
+}

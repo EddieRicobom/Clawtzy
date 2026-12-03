@@ -7,11 +7,13 @@ import { refs } from '../store/refs'
 import { stageGroupRef } from './Stage'
 
 /** Minimap layout (CSS px), shared by the UI border layer and scissor rendering */
-export function minimapLayout(viewportW: number): { size: number; top: number; right: number } {
-  const size = Math.min(RENDER.minimapMaxSize, Math.round(viewportW * 0.3))
-  // Wide screens (PC): pull toward the center near the machine; narrow screens stay at the top-right corner
-  const right = Math.max(10, Math.round(viewportW / 2 - 380 - size / 2))
-  return { size, top: 56, right }
+export function minimapLayout(width: number, height: number): { size: number; top: number; right: number } {
+  if (width <= 640 && height > width) {
+    const size = Math.min(100, Math.round(width * 0.25))
+    return { size, top: height - size - 36, right: Math.floor((width - size) / 2) }
+  }
+  const size = Math.min(RENDER.minimapMaxSize, Math.round(width * 0.18), Math.round(height * 0.31))
+  return { size, top: height <= 500 ? 92 : 103, right: width <= 640 ? 16 : 29 }
 }
 
 const BLIT_VERT = /* glsl */ `
@@ -130,7 +132,7 @@ export function MinimapRenderer() {
     }
 
     // Cheap per-frame blit of the cached texture into the scissor region
-    const { size: mmSize, top, right } = minimapLayout(size.width)
+    const { size: mmSize, top, right } = minimapLayout(size.width, size.height)
     const px = Math.round(size.width - right - mmSize)
     const py = Math.round(size.height - top - mmSize)
     gl.autoClear = false

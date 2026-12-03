@@ -13,16 +13,27 @@ function makeMarquee() {
   canvas.width = 1024
   canvas.height = 200
   const ctx = canvas.getContext('2d')!
-  ctx.fillStyle = '#30312b'
+  // A printed enamel sign: high-contrast lettering stays legible at game-camera distance.
+  ctx.fillStyle = '#18383c'
   ctx.fillRect(0, 0, 1024, 200)
-  ctx.fillStyle = '#a65279'
-  ctx.fillRect(14, 15, 996, 9)
-  ctx.fillRect(14, 176, 996, 9)
-  ctx.fillStyle = '#cfdb9e'
-  ctx.font = 'bold 86px monospace'
+  ctx.fillStyle = '#f1eadb'
+  ctx.fillRect(10, 10, 1004, 180)
+  ctx.fillStyle = '#3e2946'
+  ctx.fillRect(18, 18, 988, 164)
+  ctx.fillStyle = '#9ce4c7'
+  ctx.fillRect(28, 28, 968, 5)
+  ctx.fillStyle = '#fa6a70'
+  ctx.fillRect(28, 167, 968, 5)
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillText('POKÉMON CLAW', 512, 107, 760)
+  ctx.font = '900 100px sans-serif'
+  ctx.fillStyle = '#182f35'
+  ctx.fillText('CLAWTZY', 512, 105, 700)
+  ctx.fillStyle = '#fff6e5'
+  ctx.fillText('CLAWTZY', 512, 99, 700)
+  ctx.font = 'bold 17px monospace'
+  ctx.fillStyle = '#9ce4c7'
+  ctx.fillText('THE PRIZE ARCADE', 512, 153)
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace
   return texture
@@ -66,6 +77,10 @@ export function CabinetSkin() {
         </mesh>
       ))}
       <group position={[0, 2.249, 0.973]} rotation={[0.162, 0, 0]}>
+        <mesh position={[0, 0, -0.018]}>
+          <boxGeometry args={[1.75, 0.43, 0.035]} />
+          <meshStandardMaterial color="#18383c" roughness={0.52} metalness={0.18} />
+        </mesh>
         <mesh>
           <planeGeometry args={[1.69, 0.376]} />
           <meshBasicMaterial map={marquee} toneMapped={false} />
@@ -77,9 +92,13 @@ export function CabinetSkin() {
           </mesh>
         ))}
       </group>
-      <mesh position={[0.466, -0.855, 0.935]}>
+      <mesh position={[0.466, -0.855, 0.929]}>
+        <boxGeometry args={[0.71, 0.335, 0.012]} />
+        <meshStandardMaterial color="#e9dfcb" roughness={0.6} />
+      </mesh>
+      <mesh position={[0.466, -0.855, 0.937]}>
         <planeGeometry args={[0.67, 0.295]} />
-        <meshStandardMaterial color="#333738" roughness={0.66} />
+        <meshStandardMaterial color="#24464a" roughness={0.66} />
       </mesh>
       <PokemonBadge species="pikachu" x={0.293} facing={0.25} />
       <PokemonBadge species="eevee" x={0.635} facing={-0.25} />
