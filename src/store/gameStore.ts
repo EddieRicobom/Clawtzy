@@ -6,7 +6,6 @@ import {
   TIMING,
   TOY,
   TOY_TYPES,
-  TOY_TYPE_MAP,
   rollToyType,
   type Difficulty,
   type Quality,
@@ -130,7 +129,7 @@ interface GameStore {
   /** Recently unlocked achievement ids queued for the toast */
   achievementFlash: string | null
   photoMode: boolean
-  resultInfo: { result: 'success' | 'fail'; timeMs: number; bounced?: boolean; slipped?: boolean; slipReason?: SlipReason | null } | null
+  resultInfo: { result: 'success' | 'fail'; timeMs: number; bounced?: boolean; slipped?: boolean; slipReason?: SlipReason | null; pokemon?: ToyTypeKey } | null
   overlay: Overlay
   loadError: string | null
   resetNonce: number
@@ -240,7 +239,7 @@ export const ACHIEVEMENTS: { id: string; check: (c: AchievementCtx) => boolean }
   { id: 'noAssist', check: (c) => c.result === 'success' && !c.settings.aimAssist },
   { id: 'noMinimap', check: (c) => c.result === 'success' && !c.settings.minimap },
   {
-    id: 'collectAll',
+    id: 'collectAllPokemon',
     check: (c) => TOY_TYPES.every((t) => (c.collection[t.key] ?? 0) > 0),
   },
 ]
@@ -355,14 +354,13 @@ export const useGameStore = create<GameStore>((set, get) => ({
     // Reward coins on a win to encourage another round
     const nextCoins = result === 'success' ? coins + COIN.winReward : coins
     if (nextCoins !== coins) persistCoins(nextCoins)
-    // Collection & stars: rarity-based star reward, duplicates keep counting
+    // Duplicates count toward both the species total and the star tally.
     let nextProgress = progress
     let unlocked: string | null = null
-    if (result === 'success' && wonToyId != null) {
-      const toyType = toys.find((t) => t.id === wonToyId)?.type ?? 'shiba'
-      const def = TOY_TYPE_MAP[toyType]
+    const toyType = result === 'success' ? toys.find((t) => t.id === wonToyId)?.type : undefined
+    if (toyType) {
       const collection = { ...progress.collection, [toyType]: (progress.collection[toyType] ?? 0) + 1 }
-      nextProgress = { ...progress, stars: progress.stars + def.stars, collection }
+      nextProgress = { ...progress, stars: progress.stars + TOY.stars, collection }
     }
     // Achievements
     const ctx = {
@@ -386,7 +384,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     if (nextProgress !== progress) persistProgress(nextProgress)
     set({
       status: 'RESULT',
-      resultInfo: { result, timeMs, bounced, slipped, slipReason },
+      resultInfo: { result, timeMs, bounced, slipped, slipReason, pokemon: toyType },
       attempts: attempts + 1,
       successes: successes + (result === 'success' ? 1 : 0),
       coins: nextCoins,

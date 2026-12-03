@@ -1,15 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useGLTF } from '@react-three/drei'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useLoader } from '@react-three/fiber'
 import { BallCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier'
 import * as THREE from 'three'
-import { ASSETS, PHYSICS, TOY, TOY_TYPE_MAP, type ToyTypeKey } from '../config/gameConfig'
+import { PHYSICS, TOY, TOY_TYPE_MAP, TOY_TYPES, type ToyTypeDef } from '../config/gameConfig'
 import { toyBodies, useGameStore } from '../store/gameStore'
-import { supportsWebP } from '../utils/capabilities'
-
-export function dogModelUrl(): string {
-  return supportsWebP() ? ASSETS.dog.webp : ASSETS.dog.fallback
-}
+import { buildCobblemonGeometry } from './cobblemonGeometry'
 
 /** Grab controller manipulates toy rigid bodies directly through this registry */
 export const toyRegistry = new Map<number, RapierRigidBody>()
@@ -18,18 +13,15 @@ const toyScale = new Map<number, number>()
 
 const COLLECT_DELAY = 1500
 const COLLECT_DURATION = 800
-const VISUAL_OFFSET = new THREE.Matrix4().makeTranslation(-1.28, -0.23, 0.06)
+const BASE_URL = import.meta.env.BASE_URL
 
 const _p = new THREE.Vector3()
 const _q = new THREE.Quaternion()
 const _s = new THREE.Vector3()
 const _base = new THREE.Matrix4()
-const _m = new THREE.Matrix4()
-const _c = new THREE.Color()
 
-/** Physics + game logic only; rendering is done by ToyInstances in a single pass per submesh */
-function ToyBody({ id, spawn, type }: { id: number; spawn: [number, number]; type: ToyTypeKey }) {
-  const def = TOY_TYPE_MAP[type]
+/** Physics and collection state are independent of the species' visual geometry. */
+function ToyBody({ id, spawn }: { id: number; spawn: [number, number] }) {
   const status = useGameStore((s) => s.toys.find((t) => t.id === id)?.status)
   const [gone, setGone] = useState(false)
   const bodyRef = useRef<RapierRigidBody | null>(null)
@@ -101,50 +93,55 @@ function ToyBody({ id, spawn, type }: { id: number; spawn: [number, number]; typ
       linearDamping={0.4}
       angularDamping={0.6}
     >
-      <BallCollider args={[TOY.radius * def.scale]} density={def.density} />
+      <BallCollider args={[TOY.radius]} density={TOY.density} />
     </RigidBody>
   )
 }
 
-/**
- * All toys rendered with instancedMesh (one draw call per GLB submesh instead of
- * submeshes × toy count), following r3f scaling-performance guidance.
- */
-function ToyInstances({ ids }: { ids: number[] }) {
-  const types = useGameStore((s) => s.toys.map((toy) => toy.type).join(','))
-  const { scene } = useGLTF(dogModelUrl())
-  const parts = useMemo(() => {
-    const src = scene.clone(true)
-    src.updateMatrixWorld(true)
-    const list: { geometry: THREE.BufferGeometry; material: THREE.Material; local: THREE.Matrix4 }[] = []
-    src.traverse((o) => {
-      const mesh = o as THREE.Mesh
-      if (mesh.isMesh) {
-        list.push({
-          geometry: mesh.geometry,
-          material: mesh.material as THREE.Material,
-          local: mesh.matrixWorld.clone(),
-        })
+class CobblemonLoader extends THREE.Loader<THREE.BufferGeometry> {
+  load(
+    url: string,
+    onLoad: (geometry: THREE.BufferGeometry) => void,
+    onProgress?: (event: ProgressEvent) => void,
+    onError?: (error: unknown) => void,
+  ) {
+    new THREE.FileLoader(this.manager).load(url, (source) => {
+      try {
+        const geometry = buildCobblemonGeometry(JSON.parse(source as string), TOY.radius * 2)
+        geometry.rotateY(Math.PI)
+        onLoad(geometry)
+      } catch (error) {
+        onError?.(error)
       }
-    })
-    return list
-  }, [scene])
-  const meshRefs = useRef<(THREE.InstancedMesh | null)[]>([])
+    }, onProgress, onError)
+  }
+}
 
-  // Per-instance tint from the toy type (instanceColor keeps one draw call per submesh)
+export function clearPokemonAssets() {
+  for (const pokemon of TOY_TYPES) {
+    useLoader.clear(CobblemonLoader, `${BASE_URL}${pokemon.model}`)
+    useLoader.clear(THREE.TextureLoader, `${BASE_URL}${pokemon.texture}`)
+  }
+}
+
+/** One instance group per visible species shares geometry, texture and draw calls. */
+function PokemonInstances({ pokemon, ids }: { pokemon: ToyTypeDef; ids: number[] }) {
+  const textureUrl = `${BASE_URL}${pokemon.texture}`
+  const geometryUrl = `${BASE_URL}${pokemon.model}`
+  const texture = useLoader(THREE.TextureLoader, textureUrl)
+  const geometry = useLoader(CobblemonLoader, geometryUrl)
+  const meshRef = useRef<THREE.InstancedMesh>(null)
+
   useEffect(() => {
-    const toys = useGameStore.getState().toys
-    for (const im of meshRefs.current) {
-      if (!im) continue
-      for (let i = 0; i < toys.length; i++) {
-        im.setColorAt(i, _c.set(TOY_TYPE_MAP[toys[i].type].tint))
-      }
-      if (im.instanceColor) im.instanceColor.needsUpdate = true
-    }
-  }, [types, parts])
+    texture.colorSpace = THREE.SRGBColorSpace
+    texture.magFilter = THREE.NearestFilter
+    texture.minFilter = THREE.NearestMipmapLinearFilter
+    texture.needsUpdate = true
+  }, [texture])
 
   useFrame(() => {
-    const toys = useGameStore.getState().toys
+    const mesh = meshRef.current
+    if (!mesh) return
     for (let i = 0; i < ids.length; i++) {
       const body = toyRegistry.get(ids[i])
       const sc = toyScale.get(ids[i]) ?? 1
@@ -155,50 +152,47 @@ function ToyInstances({ ids }: { ids: number[] }) {
         const r = body.rotation()
         _p.set(t.x, t.y, t.z)
         _q.set(r.x, r.y, r.z, r.w)
-        _s.setScalar(sc * TOY_TYPE_MAP[toys[i]?.type ?? 'shiba'].scale)
-        _base.compose(_p, _q, _s).multiply(VISUAL_OFFSET)
+        _s.setScalar(sc)
+        _base.compose(_p, _q, _s)
       }
-      for (let k = 0; k < parts.length; k++) {
-        const im = meshRefs.current[k]
-        if (!im) continue
-        _m.multiplyMatrices(_base, parts[k].local)
-        im.setMatrixAt(i, _m)
-      }
+      mesh.setMatrixAt(i, _base)
     }
-    for (const im of meshRefs.current) {
-      if (im) im.instanceMatrix.needsUpdate = true
-    }
+    mesh.instanceMatrix.needsUpdate = true
   })
 
   return (
-    <>
-      {parts.map((p, k) => (
-        <instancedMesh
-          key={k}
-          ref={(el) => {
-            meshRefs.current[k] = el
-          }}
-          args={[p.geometry, p.material, ids.length]}
-          castShadow
-          frustumCulled={false}
-        />
-      ))}
-    </>
+    <instancedMesh ref={meshRef} args={[geometry, undefined, ids.length]} castShadow frustumCulled={false}>
+      <meshStandardMaterial map={texture} alphaTest={0.5} roughness={0.85} side={THREE.DoubleSide} />
+      <meshDepthMaterial
+        attach="customDepthMaterial"
+        depthPacking={THREE.RGBADepthPacking}
+        map={texture}
+        alphaTest={0.5}
+        side={THREE.DoubleSide}
+      />
+    </instancedMesh>
   )
 }
 
 export function Toys() {
   const toys = useGameStore((s) => s.toys)
-  // Depend on length only: toy ids never change within a game, and an unstable
-  // reference would re-create the instancedMeshes (r3f pitfalls: avoid re-mounting)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const ids = useMemo(() => toys.map((t) => t.id), [toys.length])
+  const groups = useMemo(() => {
+    const idsBySpecies = new Map<string, number[]>()
+    for (const { id, type } of toys) {
+      const ids = idsBySpecies.get(type)
+      if (ids) ids.push(id)
+      else idsBySpecies.set(type, [id])
+    }
+    return idsBySpecies
+  }, [toys])
   return (
     <>
       {toys.map((t) => (
-        <ToyBody key={t.id} id={t.id} spawn={t.spawn} type={t.type} />
+        <ToyBody key={t.id} id={t.id} spawn={t.spawn} />
       ))}
-      <ToyInstances ids={ids} />
+      {Array.from(groups, ([type, ids]) => (
+        <PokemonInstances key={type} pokemon={TOY_TYPE_MAP[type]} ids={ids} />
+      ))}
     </>
   )
 }

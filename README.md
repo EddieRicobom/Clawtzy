@@ -1,5 +1,9 @@
 # Claw Machine 3D
 
+## Pokémon fan adaptation
+
+This project is based on [Claw Machine 3D](https://github.com/neciszhang/claw3d) by Necis, whose MIT license is preserved in `LICENSE`. It includes 50 Pokémon models and textures from [Cobblemon](https://cobblemon.com/) 1.8.4F, by the Cobblemon Team and contributors. These art assets are licensed under [CC BY-NC 3.0](https://creativecommons.org/licenses/by-nc/3.0/); see `public/cobblemon/credits.json` for source and original license paths, and `public/cobblemon/LICENSE-CC-BY-NC-3.0.txt` for the license. The files were copied and renamed for use in this project; their visual presentation is adapted for the web. Pokémon and related marks belong to their respective owners. This is an unofficial, non-commercial fan project.
+
 A fully client-side 3D claw machine game built with **React 19 + Three.js + Rapier physics**. Aim with the joystick and minimap, drop the claw, and pray your grip holds — the toy can slip mid-carry just like a real arcade machine. Coins, toy collection, achievements, and progress all persist locally; no server required.
 
 ## Live Preview

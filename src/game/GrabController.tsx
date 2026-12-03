@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { CLAW, DIFFICULTY, GRIP, PHYSICS, TIMING, TOY_TYPE_MAP } from '../config/gameConfig'
+import { CLAW, DIFFICULTY, GRIP, PHYSICS, TIMING } from '../config/gameConfig'
 import { useGameStore } from '../store/gameStore'
 import { refs, type GrabPhase } from '../store/refs'
 import { toyRegistry } from './Toys'
@@ -220,13 +220,10 @@ export function GrabController() {
               // Grip roll: aim accuracy and difficulty drive the slip chance; pity/steady-grip disable it
               const ecc = a.preGrab.id === candidate ? a.preGrab.ecc : 1
               const diff = GRIP.difficultyFactor[store.settings.difficulty]
-              const typeFactor =
-                TOY_TYPE_MAP[store.toys.find((toy) => toy.id === candidate)?.type ?? 'shiba']
-                  .slipFactor
               const slipChance =
                 store.settings.steadyGrip || refs.slipStreak >= GRIP.pityAfter
                   ? 0
-                  : Math.min(0.85, (GRIP.base + GRIP.eccentric * ecc) * diff * typeFactor)
+                  : Math.min(0.85, (GRIP.base + GRIP.eccentric * ecc) * diff)
               // Slip window 0.15~0.75, biased toward the ascent and early carry (claw not over the chute yet, so a slip always falls back into the pit)
               if (Math.random() < slipChance) {
                 a.slipAt = 0.15 + 0.6 * Math.pow(Math.random(), 1.4)

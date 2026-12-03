@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ACHIEVEMENTS } from '../store/gameStore'
+import { TOY_TYPES } from '../config/gameConfig'
 
 const baseCtx = {
   result: 'success' as 'success' | 'fail',
@@ -8,7 +9,7 @@ const baseCtx = {
   streak: 1,
   attemptsTotal: 5,
   successesTotal: 1,
-  collection: { shiba: 1 } as Record<string, number>,
+  collection: { [TOY_TYPES[0].key]: 1 } as Record<string, number>,
   settings: {
     minimap: true,
     aimAssist: true,
@@ -48,12 +49,14 @@ describe('achievements', () => {
     expect(check('fast10', { timeMs: 11000 })).toBe(false)
   })
 
-  it('collectAll requires one of every toy type', () => {
+  it('requires one of every Pokémon for the collection achievement', () => {
+    const [first, ...others] = TOY_TYPES
+    const almostFull = Object.fromEntries(others.map(({ key }) => [key, 2]))
     expect(
-      check('collectAll', {
-        collection: { shiba: 1, snow: 2, sakura: 1, golden: 1, cosmic: 1 },
+      check('collectAllPokemon', {
+        collection: { ...almostFull, [first.key]: 1 },
       }),
     ).toBe(true)
-    expect(check('collectAll', { collection: { shiba: 5 } })).toBe(false)
+    expect(check('collectAllPokemon', { collection: almostFull })).toBe(false)
   })
 })

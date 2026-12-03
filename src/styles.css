@@ -973,13 +973,12 @@ button:focus-visible {
   border: 1px solid rgba(255, 255, 255, 0.12);
   font-size: 11px;
 }
-.album-cell .album-icon { font-size: 26px; }
+.album-cell .album-number { font-size: 11px; font-variant-numeric: tabular-nums; }
 .album-cell b { font-size: 12px; }
-.album-cell i { opacity: 0.75; font-style: normal; }
 .album-cell em { font-style: normal; opacity: 0.9; }
 .album-cell.locked { opacity: 0.5; filter: grayscale(0.8); }
-.album-cell.r-rare { border-color: rgba(120, 200, 255, 0.55); }
-.album-cell.r-hidden { border-color: rgba(200, 140, 255, 0.65); }
+.album-credits { margin: 14px 0 0; font-size: 12px; }
+.album-credits a { color: inherit; }
 .album-achievements {
   display: flex;
   flex-direction: column;

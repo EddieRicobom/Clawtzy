@@ -3,6 +3,7 @@ import { Canvas } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import { ASSETS, RENDER } from './config/gameConfig'
 import { Scene } from './game/Scene'
+import { clearPokemonAssets } from './game/Toys'
 import { clearInterrupted, markInterrupted, useGameStore } from './store/gameStore'
 import { detectWebGL } from './utils/capabilities'
 import { useKeyboard } from './hooks/useKeyboard'
@@ -101,13 +102,14 @@ export default function App() {
   }, [])
 
   const retryLoad = () => {
-    for (const a of [ASSETS.box.webp, ASSETS.box.fallback, ASSETS.dog.webp, ASSETS.dog.fallback, ASSETS.claw.webp]) {
+    for (const a of [ASSETS.box.webp, ASSETS.box.fallback, ASSETS.claw.webp]) {
       try {
         useGLTF.clear(a)
       } catch {
         // ignore
       }
     }
+    clearPokemonAssets()
     setStatus('LOADING')
     setCanvasKey((k) => k + 1)
   }

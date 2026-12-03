@@ -1,3 +1,5 @@
+import pokemonCatalog from './pokemonCatalog.json'
+
 export type Difficulty = 'easy' | 'normal' | 'hard'
 export type Quality = 'high' | 'low'
 
@@ -5,7 +7,6 @@ const BASE = import.meta.env.BASE_URL
 
 export const ASSETS = {
   box: { webp: `${BASE}models/boxoutnew.glb`, fallback: `${BASE}models/boxoutnewWithOutWebp.glb` },
-  dog: { webp: `${BASE}models/dogout.glb`, fallback: `${BASE}models/dogoutWithOutWebp.glb` },
   claw: { webp: `${BASE}models/clawoutnew.glb`, fallback: `${BASE}models/clawoutnew.glb` },
 }
 
@@ -88,47 +89,21 @@ export const RENDER = {
 export const TOY = {
   radius: 0.175,
   count: 10,
+  density: 1,
+  stars: 2,
 }
 
-export type Rarity = 'common' | 'rare' | 'hidden'
-export type ToyTypeKey = 'shiba' | 'snow' | 'sakura' | 'golden' | 'cosmic'
-
-export interface ToyTypeDef {
-  key: ToyTypeKey
-  rarity: Rarity
-  /** Instance tint multiplied over the base texture */
-  tint: string
-  scale: number
-  density: number
-  /** Multiplier applied to the slip chance (heavier / slipperier toys) */
-  slipFactor: number
-  /** Stars awarded per catch */
-  stars: number
-  /** Spawn weight */
-  weight: number
-}
-
-export const TOY_TYPES: ToyTypeDef[] = [
-  { key: 'shiba', rarity: 'common', tint: '#ffffff', scale: 1.0, density: 1.0, slipFactor: 1.0, stars: 1, weight: 46 },
-  { key: 'snow', rarity: 'common', tint: '#d9e8ff', scale: 0.94, density: 0.9, slipFactor: 0.95, stars: 1, weight: 22 },
-  { key: 'sakura', rarity: 'rare', tint: '#ffb3d2', scale: 1.0, density: 1.0, slipFactor: 1.15, stars: 3, weight: 15 },
-  { key: 'golden', rarity: 'rare', tint: '#ffd257', scale: 1.08, density: 1.35, slipFactor: 1.3, stars: 4, weight: 11 },
-  { key: 'cosmic', rarity: 'hidden', tint: '#b48cff', scale: 0.9, density: 0.85, slipFactor: 1.45, stars: 8, weight: 6 },
-]
+export const TOY_TYPES = pokemonCatalog
+export type ToyTypeDef = (typeof TOY_TYPES)[number]
+export type ToyTypeKey = ToyTypeDef['key']
 
 export const TOY_TYPE_MAP: Record<ToyTypeKey, ToyTypeDef> = Object.fromEntries(
   TOY_TYPES.map((t) => [t.key, t]),
-) as Record<ToyTypeKey, ToyTypeDef>
+)
 
-/** Weighted random toy type */
+/** Every Pokémon in the catalogue has the same spawn probability. */
 export function rollToyType(rand: () => number = Math.random): ToyTypeDef {
-  const total = TOY_TYPES.reduce((s, t) => s + t.weight, 0)
-  let r = rand() * total
-  for (const t of TOY_TYPES) {
-    r -= t.weight
-    if (r <= 0) return t
-  }
-  return TOY_TYPES[0]
+  return TOY_TYPES[Math.floor(rand() * TOY_TYPES.length)]
 }
 
 export interface DifficultyPreset {

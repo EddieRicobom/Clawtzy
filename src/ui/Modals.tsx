@@ -2,7 +2,7 @@ import { remainingToys, useGameStore } from '../store/gameStore'
 import { sound } from '../audio/soundManager'
 import { useT } from '../i18n'
 import { refs } from '../store/refs'
-import { GRIP, COIN } from '../config/gameConfig'
+import { GRIP, COIN, TOY_TYPE_MAP } from '../config/gameConfig'
 import { createShareCard, downloadDataUrl } from '../utils/shareCard'
 
 export function ResultModal() {
@@ -35,6 +35,7 @@ export function ResultModal() {
           {ok ? '🎉' : '💨'}
         </div>
         <h2>{ok ? t.result.successTitle : t.result.failTitle}</h2>
+        {resultInfo.pokemon && <p><strong>{TOY_TYPE_MAP[resultInfo.pokemon].name}</strong></p>}
         <p>
           {ok
             ? t.result.successBody(t.result.seconds((resultInfo.timeMs / 1000).toFixed(1)), successes, remaining)

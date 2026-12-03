@@ -1,0 +1,515 @@
+{
+  "author": "Cobblemon Team and contributors (Cobbled Studios)",
+  "project": "Cobblemon",
+  "projectUrl": "https://cobblemon.com/",
+  "version": "1.8.4F",
+  "versionUrl": "https://modrinth.com/mod/cobblemon/version/PdOzYHKU",
+  "sha512": "8ba3bc7eb0bb6d52309ca339dfc9fb11adcffebe36d183e0a8df7c8e741edbcbc436c60cc877fd2b42aa224670825cf4f55946676b58ecf0e998f9feae2173c2",
+  "license": "Creative Commons Attribution-NonCommercial 3.0 Unported",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc/3.0/",
+  "licenseFile": "LICENSE-CC-BY-NC-3.0.txt",
+  "changes": "Original resource bytes copied into renamed files. No changes to the artwork.",
+  "sampleSeed": 20261203,
+  "eligibleSpecies": 428,
+  "pokemon": [
+    {
+      "key": "bulbasaur",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0001_bulbasaur/bulbasaur_male.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0001_bulbasaur/bulbasaur.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0001_bulbasaur/bulbasaur_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0001_bulbasaur/bulbasaur.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0001_bulbasaur/license"
+    },
+    {
+      "key": "fearow",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0022_fearow/fearow.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0022_fearow/fearow.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0022_fearow/fearow_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0022_fearow/fearow.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0022_fearow/license"
+    },
+    {
+      "key": "ekans",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0023_ekans/ekans.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0023_ekans/ekans.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0023_ekans/ekans_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0023_ekans/ekans.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0023_ekans/license"
+    },
+    {
+      "key": "nidoranf",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0029_nidoranf/nidoranf.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0029_nidoranf/nidoranf.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0029_nidoranf/nidoranf_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0029_nidoranf/nidoranf.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0029_nidoranf/license"
+    },
+    {
+      "key": "golbat",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0042_golbat/golbat_male.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0042_golbat/golbat.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0042_golbat/golbat_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0042_golbat/golbat.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0042_golbat/license"
+    },
+    {
+      "key": "dugtrio",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0051_dugtrio/dugtrio.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0051_dugtrio/dugtrio.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0051_dugtrio/dugtrio_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0051_dugtrio/dugtrio.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0051_dugtrio/license"
+    },
+    {
+      "key": "mankey",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0056_mankey/mankey.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0056_mankey/mankey.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0056_mankey/mankey_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0056_mankey/mankey.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0056_mankey/license"
+    },
+    {
+      "key": "weepinbell",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0070_weepinbell/weepinbell.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0070_weepinbell/weepinbell.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0070_weepinbell/weepinbell_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0070_weepinbell/weepinbell.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0070_weepinbell/license"
+    },
+    {
+      "key": "graveler",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0075_graveler/graveler.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0075_graveler/graveler.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0075_graveler/graveler_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0075_graveler/graveler.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0075_graveler/license"
+    },
+    {
+      "key": "slowpoke",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0079_slowpoke/slowpoke.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0079_slowpoke/slowpoke.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0079_slowpoke/slowpoke_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0079_slowpoke/slowpoke.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0079_slowpoke/license"
+    },
+    {
+      "key": "slowbro",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0080_slowbro/slowbro.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0080_slowbro/slowbro.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0080_slowbro/slowbro_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0080_slowbro/slowbro.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0080_slowbro/license"
+    },
+    {
+      "key": "shellder",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0090_shellder/shellder.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0090_shellder/shellder.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0090_shellder/shellder_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0090_shellder/shellder.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0090_shellder/license"
+    },
+    {
+      "key": "kingler",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0099_kingler/kingler.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0099_kingler/kingler.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0099_kingler/kingler_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0099_kingler/kingler.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0099_kingler/license"
+    },
+    {
+      "key": "exeggutor",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0103_exeggutor/exeggutor.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0103_exeggutor/exeggutor.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0103_exeggutor/exeggutor_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0103_exeggutor/exeggutor.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0103_exeggutor/license"
+    },
+    {
+      "key": "lickitung",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0108_lickitung/lickitung.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0108_lickitung/lickitung.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0108_lickitung/lickitung_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0108_lickitung/lickitung.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0108_lickitung/license"
+    },
+    {
+      "key": "zapdos",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0145_zapdos/zapdos.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0145_zapdos/zapdos.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0145_zapdos/zapdos_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0145_zapdos/zapdos.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0145_zapdos/license"
+    },
+    {
+      "key": "bayleef",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0153_bayleef/bayleef.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0153_bayleef/bayleef.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0153_bayleef/bayleef_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0153_bayleef/bayleef.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0153_bayleef/license"
+    },
+    {
+      "key": "croconaw",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0159_croconaw/croconaw.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0159_croconaw/croconaw.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0159_croconaw/croconaw_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0159_croconaw/croconaw.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0159_croconaw/license"
+    },
+    {
+      "key": "feraligatr",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0160_feraligatr/feraligatr.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0160_feraligatr/feraligatr.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0160_feraligatr/feraligatr_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0160_feraligatr/feraligatr.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0160_feraligatr/license"
+    },
+    {
+      "key": "cleffa",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0173_cleffa/cleffa.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0173_cleffa/cleffa.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0173_cleffa/cleffa_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0173_cleffa/cleffa.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0173_cleffa/license"
+    },
+    {
+      "key": "quagsire",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0195_quagsire/quagsire_male.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0195_quagsire/quagsire.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0195_quagsire/quagsire_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0195_quagsire/quagsire.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0195_quagsire/license"
+    },
+    {
+      "key": "murkrow",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0198_murkrow/murkrow_male.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0198_murkrow/murkrow.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0198_murkrow/murkrow_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0198_murkrow/murkrow.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0198_murkrow/license"
+    },
+    {
+      "key": "steelix",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0208_steelix/steelix_male.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0208_steelix/steelix.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0208_steelix/steelix_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0208_steelix/steelix.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0208_steelix/license"
+    },
+    {
+      "key": "snubbull",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0209_snubbull/snubbull.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0209_snubbull/snubbull.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0209_snubbull/snubbull_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0209_snubbull/snubbull.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0209_snubbull/license"
+    },
+    {
+      "key": "phanpy",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0231_phanpy/phanpy.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0231_phanpy/phanpy.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0231_phanpy/phanpy_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0231_phanpy/phanpy.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0231_phanpy/license"
+    },
+    {
+      "key": "swampert",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0260_swampert/swampert.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0260_swampert/swampert.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0260_swampert/swampert_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0260_swampert/swampert.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0260_swampert/license"
+    },
+    {
+      "key": "ralts",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0280_ralts/ralts.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0280_ralts/ralts.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0280_ralts/ralts_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0280_ralts/ralts.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0280_ralts/license"
+    },
+    {
+      "key": "sableye",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0302_sableye/sableye.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0302_sableye/sableye.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0302_sableye/sableye_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0302_sableye/sableye.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0302_sableye/license"
+    },
+    {
+      "key": "minun",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0312_minun/minun.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0312_minun/minun.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0312_minun/minun_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0312_minun/minun.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0312_minun/license"
+    },
+    {
+      "key": "carvanha",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0318_carvanha/carvanha.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0318_carvanha/carvanha.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0318_carvanha/carvanha_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0318_carvanha/carvanha.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0318_carvanha/license"
+    },
+    {
+      "key": "numel",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0322_numel/numel.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0322_numel/numel.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0322_numel/numel_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0322_numel/numel.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0322_numel/license"
+    },
+    {
+      "key": "barboach",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0339_barboach/barboach.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0339_barboach/barboach.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0339_barboach/barboach_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0339_barboach/barboach.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0339_barboach/license"
+    },
+    {
+      "key": "clamperl",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0366_clamperl/clamperl.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0366_clamperl/clamperl.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0366_clamperl/clamperl_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0366_clamperl/clamperl.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0366_clamperl/license"
+    },
+    {
+      "key": "rayquaza",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0384_rayquaza/rayquaza.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0384_rayquaza/rayquaza.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0384_rayquaza/rayquaza_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0384_rayquaza/rayquaza.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0384_rayquaza/license"
+    },
+    {
+      "key": "gabite",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0444_gabite/gabite_male.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0444_gabite/gabite.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0444_gabite/gabite_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0444_gabite/gabite.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0444_gabite/license"
+    },
+    {
+      "key": "lucario",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0448_lucario/lucario.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0448_lucario/lucario.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0448_lucario/lucario_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0448_lucario/lucario.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0448_lucario/license"
+    },
+    {
+      "key": "electivire",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0466_electivire/electivire.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0466_electivire/electivire.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0466_electivire/electivire_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0466_electivire/electivire.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0466_electivire/license"
+    },
+    {
+      "key": "mamoswine",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0473_mamoswine/mamoswine_male.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0473_mamoswine/mamoswine.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0473_mamoswine/mamoswine_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0473_mamoswine/mamoswine.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0473_mamoswine/license"
+    },
+    {
+      "key": "tepig",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0498_tepig/tepig.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0498_tepig/tepig.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0498_tepig/tepig_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0498_tepig/tepig.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0498_tepig/license"
+    },
+    {
+      "key": "oshawott",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0501_oshawott/oshawott.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0501_oshawott/oshawott.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0501_oshawott/oshawott_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0501_oshawott/oshawott.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0501_oshawott/license"
+    },
+    {
+      "key": "tranquill",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0520_tranquill/tranquill.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0520_tranquill/tranquill.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0520_tranquill/tranquill_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0520_tranquill/tranquill.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0520_tranquill/license"
+    },
+    {
+      "key": "unfezant",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0521_unfezant/unfezant_male.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0521_unfezant/unfezant_male.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0521_unfezant/unfezant_male_shiny.png"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0521_unfezant/license"
+    },
+    {
+      "key": "fennekin",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0653_fennekin/fennekin.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0653_fennekin/fennekin.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0653_fennekin/fennekin_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0653_fennekin/fennekin.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0653_fennekin/license"
+    },
+    {
+      "key": "diggersby",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0660_diggersby/diggersby.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0660_diggersby/diggersby.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0660_diggersby/diggersby_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0660_diggersby/diggersby.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0660_diggersby/license"
+    },
+    {
+      "key": "brionne",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0729_brionne/brionne.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0729_brionne/brionne.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0729_brionne/brionne_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0729_brionne/brionne.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0729_brionne/license"
+    },
+    {
+      "key": "ribombee",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0743_ribombee/ribombee.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0743_ribombee/ribombee.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0743_ribombee/ribombee_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0743_ribombee/ribombee.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0743_ribombee/license"
+    },
+    {
+      "key": "drizzile",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0817_drizzile/drizzile.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0817_drizzile/drizzile.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0817_drizzile/drizzile_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0817_drizzile/drizzile.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0817_drizzile/license"
+    },
+    {
+      "key": "corviknight",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0823_corviknight/corviknight.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0823_corviknight/corviknight.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0823_corviknight/corviknight_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0823_corviknight/corviknight.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0823_corviknight/license"
+    },
+    {
+      "key": "barraskewda",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0847_barraskewda/barraskewda.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0847_barraskewda/barraskewda.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0847_barraskewda/barraskewda_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0847_barraskewda/barraskewda.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0847_barraskewda/license"
+    },
+    {
+      "key": "quaquaval",
+      "originalFiles": {
+        "model.geo.json": "assets/cobblemon/bedrock/pokemon/models/0914_quaquaval/quaquaval.geo.json",
+        "texture.png": "assets/cobblemon/textures/pokemon/0914_quaquaval/quaquaval.png",
+        "shiny.png": "assets/cobblemon/textures/pokemon/0914_quaquaval/quaquaval_shiny.png",
+        "animations.json": "assets/cobblemon/bedrock/pokemon/animations/0914_quaquaval/quaquaval.animation.json"
+      },
+      "originalLicense": "assets/cobblemon/bedrock/pokemon/models/0914_quaquaval/license"
+    }
+  ]
+}

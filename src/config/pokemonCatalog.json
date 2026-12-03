@@ -1,0 +1,500 @@
+[
+  {
+    "key": "bulbasaur",
+    "name": "Bulbasaur",
+    "dex": 1,
+    "model": "cobblemon/bulbasaur/model.geo.json",
+    "texture": "cobblemon/bulbasaur/texture.png",
+    "shinyTexture": "cobblemon/bulbasaur/shiny.png",
+    "idleAnimation": "animation.bulbasaur.ground_idle",
+    "animation": "cobblemon/bulbasaur/animations.json"
+  },
+  {
+    "key": "fearow",
+    "name": "Fearow",
+    "dex": 22,
+    "model": "cobblemon/fearow/model.geo.json",
+    "texture": "cobblemon/fearow/texture.png",
+    "shinyTexture": "cobblemon/fearow/shiny.png",
+    "idleAnimation": "animation.fearow.ground_idle",
+    "animation": "cobblemon/fearow/animations.json"
+  },
+  {
+    "key": "ekans",
+    "name": "Ekans",
+    "dex": 23,
+    "model": "cobblemon/ekans/model.geo.json",
+    "texture": "cobblemon/ekans/texture.png",
+    "shinyTexture": "cobblemon/ekans/shiny.png",
+    "idleAnimation": "animation.ekans.ground_idle",
+    "animation": "cobblemon/ekans/animations.json"
+  },
+  {
+    "key": "nidoranf",
+    "name": "Nidoran♀",
+    "dex": 29,
+    "model": "cobblemon/nidoranf/model.geo.json",
+    "texture": "cobblemon/nidoranf/texture.png",
+    "shinyTexture": "cobblemon/nidoranf/shiny.png",
+    "idleAnimation": "animation.nidoranf.ground_idle",
+    "animation": "cobblemon/nidoranf/animations.json"
+  },
+  {
+    "key": "golbat",
+    "name": "Golbat",
+    "dex": 42,
+    "model": "cobblemon/golbat/model.geo.json",
+    "texture": "cobblemon/golbat/texture.png",
+    "shinyTexture": "cobblemon/golbat/shiny.png",
+    "idleAnimation": "animation.golbat.ground_idle",
+    "animation": "cobblemon/golbat/animations.json"
+  },
+  {
+    "key": "dugtrio",
+    "name": "Dugtrio",
+    "dex": 51,
+    "model": "cobblemon/dugtrio/model.geo.json",
+    "texture": "cobblemon/dugtrio/texture.png",
+    "shinyTexture": "cobblemon/dugtrio/shiny.png",
+    "idleAnimation": "animation.dugtrio.ground_idle",
+    "animation": "cobblemon/dugtrio/animations.json"
+  },
+  {
+    "key": "mankey",
+    "name": "Mankey",
+    "dex": 56,
+    "model": "cobblemon/mankey/model.geo.json",
+    "texture": "cobblemon/mankey/texture.png",
+    "shinyTexture": "cobblemon/mankey/shiny.png",
+    "idleAnimation": "animation.mankey.ground_idle",
+    "animation": "cobblemon/mankey/animations.json"
+  },
+  {
+    "key": "weepinbell",
+    "name": "Weepinbell",
+    "dex": 70,
+    "model": "cobblemon/weepinbell/model.geo.json",
+    "texture": "cobblemon/weepinbell/texture.png",
+    "shinyTexture": "cobblemon/weepinbell/shiny.png",
+    "idleAnimation": "animation.weepinbell.ground_idle",
+    "animation": "cobblemon/weepinbell/animations.json"
+  },
+  {
+    "key": "graveler",
+    "name": "Graveler",
+    "dex": 75,
+    "model": "cobblemon/graveler/model.geo.json",
+    "texture": "cobblemon/graveler/texture.png",
+    "shinyTexture": "cobblemon/graveler/shiny.png",
+    "idleAnimation": "animation.graveler.ground_idle",
+    "animation": "cobblemon/graveler/animations.json"
+  },
+  {
+    "key": "slowpoke",
+    "name": "Slowpoke",
+    "dex": 79,
+    "model": "cobblemon/slowpoke/model.geo.json",
+    "texture": "cobblemon/slowpoke/texture.png",
+    "shinyTexture": "cobblemon/slowpoke/shiny.png",
+    "idleAnimation": "animation.slowpoke.ground_idle",
+    "animation": "cobblemon/slowpoke/animations.json"
+  },
+  {
+    "key": "slowbro",
+    "name": "Slowbro",
+    "dex": 80,
+    "model": "cobblemon/slowbro/model.geo.json",
+    "texture": "cobblemon/slowbro/texture.png",
+    "shinyTexture": "cobblemon/slowbro/shiny.png",
+    "idleAnimation": "animation.slowbro.ground_idle",
+    "animation": "cobblemon/slowbro/animations.json"
+  },
+  {
+    "key": "shellder",
+    "name": "Shellder",
+    "dex": 90,
+    "model": "cobblemon/shellder/model.geo.json",
+    "texture": "cobblemon/shellder/texture.png",
+    "shinyTexture": "cobblemon/shellder/shiny.png",
+    "idleAnimation": "animation.shellder.ground_idle",
+    "animation": "cobblemon/shellder/animations.json"
+  },
+  {
+    "key": "kingler",
+    "name": "Kingler",
+    "dex": 99,
+    "model": "cobblemon/kingler/model.geo.json",
+    "texture": "cobblemon/kingler/texture.png",
+    "shinyTexture": "cobblemon/kingler/shiny.png",
+    "idleAnimation": "animation.kingler.ground_idle",
+    "animation": "cobblemon/kingler/animations.json"
+  },
+  {
+    "key": "exeggutor",
+    "name": "Exeggutor",
+    "dex": 103,
+    "model": "cobblemon/exeggutor/model.geo.json",
+    "texture": "cobblemon/exeggutor/texture.png",
+    "shinyTexture": "cobblemon/exeggutor/shiny.png",
+    "idleAnimation": "animation.exeggutor.ground_idle",
+    "animation": "cobblemon/exeggutor/animations.json"
+  },
+  {
+    "key": "lickitung",
+    "name": "Lickitung",
+    "dex": 108,
+    "model": "cobblemon/lickitung/model.geo.json",
+    "texture": "cobblemon/lickitung/texture.png",
+    "shinyTexture": "cobblemon/lickitung/shiny.png",
+    "idleAnimation": "animation.lickitung.ground_idle",
+    "animation": "cobblemon/lickitung/animations.json"
+  },
+  {
+    "key": "zapdos",
+    "name": "Zapdos",
+    "dex": 145,
+    "model": "cobblemon/zapdos/model.geo.json",
+    "texture": "cobblemon/zapdos/texture.png",
+    "shinyTexture": "cobblemon/zapdos/shiny.png",
+    "idleAnimation": "animation.zapdos.ground_idle",
+    "animation": "cobblemon/zapdos/animations.json"
+  },
+  {
+    "key": "bayleef",
+    "name": "Bayleef",
+    "dex": 153,
+    "model": "cobblemon/bayleef/model.geo.json",
+    "texture": "cobblemon/bayleef/texture.png",
+    "shinyTexture": "cobblemon/bayleef/shiny.png",
+    "idleAnimation": "animation.bayleef.ground_idle",
+    "animation": "cobblemon/bayleef/animations.json"
+  },
+  {
+    "key": "croconaw",
+    "name": "Croconaw",
+    "dex": 159,
+    "model": "cobblemon/croconaw/model.geo.json",
+    "texture": "cobblemon/croconaw/texture.png",
+    "shinyTexture": "cobblemon/croconaw/shiny.png",
+    "idleAnimation": "animation.croconaw.ground_idle",
+    "animation": "cobblemon/croconaw/animations.json"
+  },
+  {
+    "key": "feraligatr",
+    "name": "Feraligatr",
+    "dex": 160,
+    "model": "cobblemon/feraligatr/model.geo.json",
+    "texture": "cobblemon/feraligatr/texture.png",
+    "shinyTexture": "cobblemon/feraligatr/shiny.png",
+    "idleAnimation": "animation.feraligatr.ground_idle",
+    "animation": "cobblemon/feraligatr/animations.json"
+  },
+  {
+    "key": "cleffa",
+    "name": "Cleffa",
+    "dex": 173,
+    "model": "cobblemon/cleffa/model.geo.json",
+    "texture": "cobblemon/cleffa/texture.png",
+    "shinyTexture": "cobblemon/cleffa/shiny.png",
+    "idleAnimation": "animation.cleffa.ground_idle",
+    "animation": "cobblemon/cleffa/animations.json"
+  },
+  {
+    "key": "quagsire",
+    "name": "Quagsire",
+    "dex": 195,
+    "model": "cobblemon/quagsire/model.geo.json",
+    "texture": "cobblemon/quagsire/texture.png",
+    "shinyTexture": "cobblemon/quagsire/shiny.png",
+    "idleAnimation": "animation.quagsire.ground_idle",
+    "animation": "cobblemon/quagsire/animations.json"
+  },
+  {
+    "key": "murkrow",
+    "name": "Murkrow",
+    "dex": 198,
+    "model": "cobblemon/murkrow/model.geo.json",
+    "texture": "cobblemon/murkrow/texture.png",
+    "shinyTexture": "cobblemon/murkrow/shiny.png",
+    "idleAnimation": "animation.murkrow.ground_idle",
+    "animation": "cobblemon/murkrow/animations.json"
+  },
+  {
+    "key": "steelix",
+    "name": "Steelix",
+    "dex": 208,
+    "model": "cobblemon/steelix/model.geo.json",
+    "texture": "cobblemon/steelix/texture.png",
+    "shinyTexture": "cobblemon/steelix/shiny.png",
+    "idleAnimation": "animation.steelix.ground_idle",
+    "animation": "cobblemon/steelix/animations.json"
+  },
+  {
+    "key": "snubbull",
+    "name": "Snubbull",
+    "dex": 209,
+    "model": "cobblemon/snubbull/model.geo.json",
+    "texture": "cobblemon/snubbull/texture.png",
+    "shinyTexture": "cobblemon/snubbull/shiny.png",
+    "idleAnimation": "animation.snubbull.ground_idle",
+    "animation": "cobblemon/snubbull/animations.json"
+  },
+  {
+    "key": "phanpy",
+    "name": "Phanpy",
+    "dex": 231,
+    "model": "cobblemon/phanpy/model.geo.json",
+    "texture": "cobblemon/phanpy/texture.png",
+    "shinyTexture": "cobblemon/phanpy/shiny.png",
+    "idleAnimation": "animation.phanpy.ground_idle",
+    "animation": "cobblemon/phanpy/animations.json"
+  },
+  {
+    "key": "swampert",
+    "name": "Swampert",
+    "dex": 260,
+    "model": "cobblemon/swampert/model.geo.json",
+    "texture": "cobblemon/swampert/texture.png",
+    "shinyTexture": "cobblemon/swampert/shiny.png",
+    "idleAnimation": "animation.swampert.ground_idle",
+    "animation": "cobblemon/swampert/animations.json"
+  },
+  {
+    "key": "ralts",
+    "name": "Ralts",
+    "dex": 280,
+    "model": "cobblemon/ralts/model.geo.json",
+    "texture": "cobblemon/ralts/texture.png",
+    "shinyTexture": "cobblemon/ralts/shiny.png",
+    "idleAnimation": "animation.ralts.ground_idle",
+    "animation": "cobblemon/ralts/animations.json"
+  },
+  {
+    "key": "sableye",
+    "name": "Sableye",
+    "dex": 302,
+    "model": "cobblemon/sableye/model.geo.json",
+    "texture": "cobblemon/sableye/texture.png",
+    "shinyTexture": "cobblemon/sableye/shiny.png",
+    "idleAnimation": "animation.sableye.ground_idle",
+    "animation": "cobblemon/sableye/animations.json"
+  },
+  {
+    "key": "minun",
+    "name": "Minun",
+    "dex": 312,
+    "model": "cobblemon/minun/model.geo.json",
+    "texture": "cobblemon/minun/texture.png",
+    "shinyTexture": "cobblemon/minun/shiny.png",
+    "idleAnimation": "animation.minun.ground_idle",
+    "animation": "cobblemon/minun/animations.json"
+  },
+  {
+    "key": "carvanha",
+    "name": "Carvanha",
+    "dex": 318,
+    "model": "cobblemon/carvanha/model.geo.json",
+    "texture": "cobblemon/carvanha/texture.png",
+    "shinyTexture": "cobblemon/carvanha/shiny.png",
+    "idleAnimation": "animation.carvanha.ground_idle",
+    "animation": "cobblemon/carvanha/animations.json"
+  },
+  {
+    "key": "numel",
+    "name": "Numel",
+    "dex": 322,
+    "model": "cobblemon/numel/model.geo.json",
+    "texture": "cobblemon/numel/texture.png",
+    "shinyTexture": "cobblemon/numel/shiny.png",
+    "idleAnimation": "animation.numel.ground_idle",
+    "animation": "cobblemon/numel/animations.json"
+  },
+  {
+    "key": "barboach",
+    "name": "Barboach",
+    "dex": 339,
+    "model": "cobblemon/barboach/model.geo.json",
+    "texture": "cobblemon/barboach/texture.png",
+    "shinyTexture": "cobblemon/barboach/shiny.png",
+    "idleAnimation": "animation.barboach.ground_idle",
+    "animation": "cobblemon/barboach/animations.json"
+  },
+  {
+    "key": "clamperl",
+    "name": "Clamperl",
+    "dex": 366,
+    "model": "cobblemon/clamperl/model.geo.json",
+    "texture": "cobblemon/clamperl/texture.png",
+    "shinyTexture": "cobblemon/clamperl/shiny.png",
+    "idleAnimation": "animation.clamperl.ground_idle",
+    "animation": "cobblemon/clamperl/animations.json"
+  },
+  {
+    "key": "rayquaza",
+    "name": "Rayquaza",
+    "dex": 384,
+    "model": "cobblemon/rayquaza/model.geo.json",
+    "texture": "cobblemon/rayquaza/texture.png",
+    "shinyTexture": "cobblemon/rayquaza/shiny.png",
+    "idleAnimation": "animation.rayquaza.ground_idle",
+    "animation": "cobblemon/rayquaza/animations.json"
+  },
+  {
+    "key": "gabite",
+    "name": "Gabite",
+    "dex": 444,
+    "model": "cobblemon/gabite/model.geo.json",
+    "texture": "cobblemon/gabite/texture.png",
+    "shinyTexture": "cobblemon/gabite/shiny.png",
+    "idleAnimation": "animation.gabite.ground_idle",
+    "animation": "cobblemon/gabite/animations.json"
+  },
+  {
+    "key": "lucario",
+    "name": "Lucario",
+    "dex": 448,
+    "model": "cobblemon/lucario/model.geo.json",
+    "texture": "cobblemon/lucario/texture.png",
+    "shinyTexture": "cobblemon/lucario/shiny.png",
+    "idleAnimation": "animation.lucario.ground_idle",
+    "animation": "cobblemon/lucario/animations.json"
+  },
+  {
+    "key": "electivire",
+    "name": "Electivire",
+    "dex": 466,
+    "model": "cobblemon/electivire/model.geo.json",
+    "texture": "cobblemon/electivire/texture.png",
+    "shinyTexture": "cobblemon/electivire/shiny.png",
+    "idleAnimation": "animation.electivire.ground_idle",
+    "animation": "cobblemon/electivire/animations.json"
+  },
+  {
+    "key": "mamoswine",
+    "name": "Mamoswine",
+    "dex": 473,
+    "model": "cobblemon/mamoswine/model.geo.json",
+    "texture": "cobblemon/mamoswine/texture.png",
+    "shinyTexture": "cobblemon/mamoswine/shiny.png",
+    "idleAnimation": "animation.mamoswine.ground_idle",
+    "animation": "cobblemon/mamoswine/animations.json"
+  },
+  {
+    "key": "tepig",
+    "name": "Tepig",
+    "dex": 498,
+    "model": "cobblemon/tepig/model.geo.json",
+    "texture": "cobblemon/tepig/texture.png",
+    "shinyTexture": "cobblemon/tepig/shiny.png",
+    "idleAnimation": "animation.tepig.ground_idle",
+    "animation": "cobblemon/tepig/animations.json"
+  },
+  {
+    "key": "oshawott",
+    "name": "Oshawott",
+    "dex": 501,
+    "model": "cobblemon/oshawott/model.geo.json",
+    "texture": "cobblemon/oshawott/texture.png",
+    "shinyTexture": "cobblemon/oshawott/shiny.png",
+    "idleAnimation": "animation.oshawott.ground_idle",
+    "animation": "cobblemon/oshawott/animations.json"
+  },
+  {
+    "key": "tranquill",
+    "name": "Tranquill",
+    "dex": 520,
+    "model": "cobblemon/tranquill/model.geo.json",
+    "texture": "cobblemon/tranquill/texture.png",
+    "shinyTexture": "cobblemon/tranquill/shiny.png",
+    "idleAnimation": "animation.tranquill.ground_idle",
+    "animation": "cobblemon/tranquill/animations.json"
+  },
+  {
+    "key": "unfezant",
+    "name": "Unfezant",
+    "dex": 521,
+    "model": "cobblemon/unfezant/model.geo.json",
+    "texture": "cobblemon/unfezant/texture.png",
+    "shinyTexture": "cobblemon/unfezant/shiny.png"
+  },
+  {
+    "key": "fennekin",
+    "name": "Fennekin",
+    "dex": 653,
+    "model": "cobblemon/fennekin/model.geo.json",
+    "texture": "cobblemon/fennekin/texture.png",
+    "shinyTexture": "cobblemon/fennekin/shiny.png",
+    "idleAnimation": "animation.fennekin.ground_idle",
+    "animation": "cobblemon/fennekin/animations.json"
+  },
+  {
+    "key": "diggersby",
+    "name": "Diggersby",
+    "dex": 660,
+    "model": "cobblemon/diggersby/model.geo.json",
+    "texture": "cobblemon/diggersby/texture.png",
+    "shinyTexture": "cobblemon/diggersby/shiny.png",
+    "idleAnimation": "animation.diggersby.ground_idle",
+    "animation": "cobblemon/diggersby/animations.json"
+  },
+  {
+    "key": "brionne",
+    "name": "Brionne",
+    "dex": 729,
+    "model": "cobblemon/brionne/model.geo.json",
+    "texture": "cobblemon/brionne/texture.png",
+    "shinyTexture": "cobblemon/brionne/shiny.png",
+    "idleAnimation": "animation.brionne.ground_idle",
+    "animation": "cobblemon/brionne/animations.json"
+  },
+  {
+    "key": "ribombee",
+    "name": "Ribombee",
+    "dex": 743,
+    "model": "cobblemon/ribombee/model.geo.json",
+    "texture": "cobblemon/ribombee/texture.png",
+    "shinyTexture": "cobblemon/ribombee/shiny.png",
+    "idleAnimation": "animation.ribombee.ground_idle",
+    "animation": "cobblemon/ribombee/animations.json"
+  },
+  {
+    "key": "drizzile",
+    "name": "Drizzile",
+    "dex": 817,
+    "model": "cobblemon/drizzile/model.geo.json",
+    "texture": "cobblemon/drizzile/texture.png",
+    "shinyTexture": "cobblemon/drizzile/shiny.png",
+    "idleAnimation": "animation.drizzile.ground_idle",
+    "animation": "cobblemon/drizzile/animations.json"
+  },
+  {
+    "key": "corviknight",
+    "name": "Corviknight",
+    "dex": 823,
+    "model": "cobblemon/corviknight/model.geo.json",
+    "texture": "cobblemon/corviknight/texture.png",
+    "shinyTexture": "cobblemon/corviknight/shiny.png",
+    "idleAnimation": "animation.corviknight.ground_idle",
+    "animation": "cobblemon/corviknight/animations.json"
+  },
+  {
+    "key": "barraskewda",
+    "name": "Barraskewda",
+    "dex": 847,
+    "model": "cobblemon/barraskewda/model.geo.json",
+    "texture": "cobblemon/barraskewda/texture.png",
+    "shinyTexture": "cobblemon/barraskewda/shiny.png",
+    "idleAnimation": "animation.barraskewda.ground_idle",
+    "animation": "cobblemon/barraskewda/animations.json"
+  },
+  {
+    "key": "quaquaval",
+    "name": "Quaquaval",
+    "dex": 914,
+    "model": "cobblemon/quaquaval/model.geo.json",
+    "texture": "cobblemon/quaquaval/texture.png",
+    "shinyTexture": "cobblemon/quaquaval/shiny.png",
+    "idleAnimation": "animation.quaquaval.ground_idle",
+    "animation": "cobblemon/quaquaval/animations.json"
+  }
+]
