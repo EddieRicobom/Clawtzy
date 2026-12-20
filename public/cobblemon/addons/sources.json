@@ -1,0 +1,407 @@
+{
+  "cobblemon-pokemans": {
+    "name": "Pokemans Pack [Cobblemon]",
+    "author": "Tontra, pandalistics, Lazaro21522, ASHISK, easy_____",
+    "version": "9.1 (v15)",
+    "source": "https://modrinth.com/datapack/cobblemon-pokemans/version/YRMjzyUR",
+    "license": "CC-BY-NC-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "sha512": "54011599bbe0e6aff1689f808c0619b8252fee1dc8393c23254e80ba21a79f4cbca6663a0274df48a590a3c7fc392439c8e1cf3f637d8be1eb6a140226f492a5",
+    "changes": "Original files preserved.",
+    "species": {
+      "arceus": {
+        "model": "assets/pokemans/bedrock/pokemon/models/arceus.geo.json",
+        "texture": "assets/pokemans/textures/pokemon/arceus/arceus.png",
+        "animation": "assets/pokemans/bedrock/pokemon/animations/pokemans_arceus.animation.json",
+        "idleAnimation": "animation.pokemans_arceus.ground_idle",
+        "textureOverlay": "assets/pokemans/textures/pokemon/arceus/arceus_emmisive.png"
+      },
+      "dialga": {
+        "model": "assets/pokemans/bedrock/pokemon/models/dialga.geo.json",
+        "texture": "assets/pokemans/textures/pokemon/dialga/dialga.png",
+        "animation": "assets/pokemans/bedrock/pokemon/animations/pokemans_dialga.animation.json",
+        "idleAnimation": "animation.pokemans_dialga.ground_idle"
+      },
+      "enamorus": {
+        "model": "assets/pokemans/bedrock/pokemon/models/enamorus.geo.json",
+        "texture": "assets/pokemans/textures/pokemon/enamorus/enamorus.png",
+        "animation": "assets/pokemans/bedrock/pokemon/animations/pokemans_enamorus.animation.json",
+        "idleAnimation": "animation.pokemans_enamorus.ground_idle"
+      },
+      "fezandipiti": {
+        "model": "assets/pokemans/bedrock/pokemon/models/fezandipiti.geo.json",
+        "texture": "assets/pokemans/textures/pokemon/fezandipiti/fezandipiti.png",
+        "animation": "assets/pokemans/bedrock/pokemon/animations/pokemans_fezandipiti.animation.json",
+        "idleAnimation": "animation.pokemans_fezandipiti.ground_idle"
+      },
+      "giratina": {
+        "model": "assets/pokemans/bedrock/pokemon/models/giratina.geo.json",
+        "texture": "assets/pokemans/textures/pokemon/giratina/giratina.png",
+        "animation": "assets/pokemans/bedrock/pokemon/animations/pokemans_giratina.animation.json",
+        "idleAnimation": "animation.pokemans_giratina.ground_idle"
+      },
+      "groudon": {
+        "model": "assets/pokemans/bedrock/pokemon/models/groudon.geo.json",
+        "texture": "assets/pokemans/textures/pokemon/groudon/groudon.png",
+        "animation": "assets/pokemans/bedrock/pokemon/animations/pokemans_groudon.animation.json",
+        "idleAnimation": "animation.pokemans_groudon.ground_idle"
+      },
+      "hoopa": {
+        "model": "assets/pokemans/bedrock/pokemon/models/hoopa.geo.json",
+        "texture": "assets/pokemans/textures/pokemon/hoopa/hoopa.png",
+        "animation": "assets/pokemans/bedrock/pokemon/animations/pokemans_hoopa.animation.json",
+        "idleAnimation": "animation.pokemans_hoopa.ground_idle"
+      },
+      "keldeo": {
+        "model": "assets/pokemans/bedrock/pokemon/models/keldeo.geo.json",
+        "texture": "assets/pokemans/textures/pokemon/keldeo/keldeo.png",
+        "animation": "assets/pokemans/bedrock/pokemon/animations/pokemans_keldeo.animation.json",
+        "idleAnimation": "animation.pokemans_keldeo.ground_idle"
+      },
+      "kubfu": {
+        "model": "assets/pokemans/bedrock/pokemon/models/kubfu.geo.json",
+        "texture": "assets/pokemans/textures/pokemon/kubfu/kubfu.png",
+        "animation": "assets/pokemans/bedrock/pokemon/animations/pokemans_kubfu.animation.json",
+        "idleAnimation": "animation.pokemans_kubfu.ground_idle"
+      },
+      "kyogre": {
+        "model": "assets/pokemans/bedrock/pokemon/models/kyogre.geo.json",
+        "texture": "assets/pokemans/textures/pokemon/kyogre/kyogre.png",
+        "animation": "assets/pokemans/bedrock/pokemon/animations/pokemans_kyogre.animation.json",
+        "idleAnimation": "animation.pokemans_kyogre.water_idle",
+        "textureOverlay": "assets/pokemans/textures/pokemon/kyogre/kyogre_emissive.png"
+      },
+      "kyurem": {
+        "model": "assets/pokemans/bedrock/pokemon/models/kyurem.geo.json",
+        "texture": "assets/pokemans/textures/pokemon/kyurem/kyurem.png",
+        "animation": "assets/pokemans/bedrock/pokemon/animations/pokemans_kyurem.animation.json",
+        "idleAnimation": "animation.pokemans_kyurem.ground_idle"
+      },
+      "landorus": {
+        "model": "assets/pokemans/bedrock/pokemon/models/landorus.geo.json",
+        "texture": "assets/pokemans/textures/pokemon/landorus/landorus.png",
+        "animation": "assets/pokemans/bedrock/pokemon/animations/pokemans_landorus.animation.json",
+        "idleAnimation": "animation.pokemans_landorus.ground_idle"
+      },
+      "munkidori": {
+        "model": "assets/pokemans/bedrock/pokemon/models/munkidori.geo.json",
+        "texture": "assets/pokemans/textures/pokemon/munkidori/munkidori.png",
+        "animation": "assets/pokemans/bedrock/pokemon/animations/pokemans_munkidori.animation.json",
+        "idleAnimation": "animation.pokemans_munkidori.ground_idle"
+      },
+      "okidogi": {
+        "model": "assets/pokemans/bedrock/pokemon/models/okidogi.geo.json",
+        "texture": "assets/pokemans/textures/pokemon/okidogi/okidogi.png",
+        "animation": "assets/pokemans/bedrock/pokemon/animations/pokemans_okidogi.animation.json",
+        "idleAnimation": "animation.pokemans_okidogi.ground_idle"
+      },
+      "palkia": {
+        "model": "assets/pokemans/bedrock/pokemon/models/palkia.geo.json",
+        "texture": "assets/pokemans/textures/pokemon/palkia/palkia.png",
+        "animation": "assets/pokemans/bedrock/pokemon/animations/pokemans_palkia.animation.json",
+        "idleAnimation": "animation.pokemans_palkia.ground_idle"
+      },
+      "reshiram": {
+        "model": "assets/pokemans/bedrock/pokemon/models/reshiram.geo.json",
+        "texture": "assets/pokemans/textures/pokemon/reshiram/reshiram.png",
+        "animation": "assets/pokemans/bedrock/pokemon/animations/pokemans_reshiram.animation.json",
+        "idleAnimation": "animation.pokemans_reshiram.ground_idle",
+        "textureOverlay": "assets/pokemans/textures/pokemon/reshiram/reshiram_emissive.png"
+      },
+      "silvally": {
+        "model": "assets/pokemans/bedrock/pokemon/models/silvally.geo.json",
+        "texture": "assets/pokemans/textures/pokemon/silvally/silvally.png",
+        "animation": "assets/pokemans/bedrock/pokemon/animations/pokemans_silvally.animation.json",
+        "idleAnimation": "animation.pokemans_silvally.ground_idle",
+        "textureOverlay": "assets/pokemans/textures/pokemon/silvally/silvally_emmisive.png"
+      },
+      "thundurus": {
+        "model": "assets/pokemans/bedrock/pokemon/models/thundurus.geo.json",
+        "texture": "assets/pokemans/textures/pokemon/thundurus/thundurus.png",
+        "animation": "assets/pokemans/bedrock/pokemon/animations/pokemans_thundurus.animation.json",
+        "idleAnimation": "animation.pokemans_thundurus.ground_idle"
+      },
+      "tornadus": {
+        "model": "assets/pokemans/bedrock/pokemon/models/tornadus.geo.json",
+        "texture": "assets/pokemans/textures/pokemon/tornadus/tornadus.png",
+        "animation": "assets/pokemans/bedrock/pokemon/animations/pokemans_tornadus.animation.json",
+        "idleAnimation": "animation.pokemans_tornadus.ground_idle"
+      },
+      "typenull": {
+        "model": "assets/pokemans/bedrock/pokemon/models/typenull.geo.json",
+        "texture": "assets/pokemans/textures/pokemon/typenull/typenull.png",
+        "animation": "assets/pokemans/bedrock/pokemon/animations/pokemans_typenull.animation.json",
+        "idleAnimation": "animation.pokemans_typenull.ground_idle"
+      },
+      "urshifu": {
+        "model": "assets/pokemans/bedrock/pokemon/models/urshifu.geo.json",
+        "texture": "assets/pokemans/textures/pokemon/urshifu/urshifu.png",
+        "animation": "assets/pokemans/bedrock/pokemon/animations/pokemans_urshifu.animation.json",
+        "idleAnimation": "animation.pokemans_urshifu.ground_idle"
+      },
+      "zacian": {
+        "model": "assets/pokemans/bedrock/pokemon/models/zacian.geo.json",
+        "texture": "assets/pokemans/textures/pokemon/zacian/zacian.png",
+        "animation": "assets/pokemans/bedrock/pokemon/animations/pokemans_zacian.animation.json",
+        "idleAnimation": "animation.pokemans_zacian.ground_idle"
+      },
+      "zamazenta": {
+        "model": "assets/pokemans/bedrock/pokemon/models/zamazenta.geo.json",
+        "texture": "assets/pokemans/textures/pokemon/zamazenta/zamazenta.png",
+        "animation": "assets/pokemans/bedrock/pokemon/animations/pokemans_zamazenta.animation.json",
+        "idleAnimation": "animation.pokemans_zamazenta.ground_idle"
+      },
+      "zekrom": {
+        "model": "assets/pokemans/bedrock/pokemon/models/zekrom.geo.json",
+        "texture": "assets/pokemans/textures/pokemon/zekrom/zekrom.png",
+        "animation": "assets/pokemans/bedrock/pokemon/animations/pokemans_zekrom.animation.json",
+        "idleAnimation": "animation.pokemans_zekrom.ground_idle",
+        "textureOverlay": "assets/pokemans/textures/pokemon/zekrom/zekrom_emissive.png"
+      }
+    }
+  },
+  "legends-myths": {
+    "name": "Legends & Myths (Cobblemon)",
+    "author": "Multifruit, Denvab, rabitt9933, Ojcastillo29, fire_jaguar, Glace09, Alonzurro, mitchooart, BlueZulfish",
+    "version": "3.1",
+    "source": "https://modrinth.com/datapack/legends-myths/version/gznkKXv0",
+    "license": "CC-BY-NC-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "sha512": "e6186ee2b5a023ed387506a92ac6cedb2a57599244860eabe0fd7bab00d412a1818b843c161b90080529714379def4bad1b329141f47920d02e20e19a73fe1d0",
+    "changes": "Original files preserved.",
+    "species": {
+      "calyrex": {
+        "model": "assets/cobblemon/bedrock/models/calyrex/calyrex.geo.json",
+        "texture": "assets/cobblemon/textures/pokemon/calyrex/calyrex.png",
+        "animation": "assets/cobblemon/bedrock/animations/calyrex/calyrex.animation.json",
+        "idleAnimation": "animation.calyrex.ground_idle"
+      },
+      "genesect": {
+        "model": "assets/cobblemon/bedrock/models/genesect/genesect.geo.json",
+        "texture": "assets/cobblemon/textures/pokemon/genesect/genesect_sd.png",
+        "animation": "assets/cobblemon/bedrock/animations/genesect/genesect.animation.json",
+        "idleAnimation": "animation.genesect.ground_idle"
+      },
+      "glastrier": {
+        "model": "assets/cobblemon/bedrock/models/glastrier/glastrier.geo.json",
+        "texture": "assets/cobblemon/textures/pokemon/glastrier/glastrier.png",
+        "animation": "assets/cobblemon/bedrock/animations/glastrier/glastrier.animation.json",
+        "idleAnimation": "animation.glastrier.ground_idle"
+      },
+      "magearna": {
+        "model": "assets/cobblemon/bedrock/models/magearna/magearna.geo.json",
+        "texture": "assets/cobblemon/textures/pokemon/magearna/magearna.png",
+        "animation": "assets/cobblemon/bedrock/animations/magearna/magearna.animation.json",
+        "idleAnimation": "animation.magearna.ground_idle",
+        "textureOverlay": "assets/cobblemon/textures/pokemon/magearna/magearna_emissive.png"
+      },
+      "meloetta": {
+        "model": "assets/cobblemon/bedrock/models/meloetta/meloetta.geo.json",
+        "texture": "assets/cobblemon/textures/pokemon/meloetta/meloetta.png",
+        "animation": "assets/cobblemon/bedrock/animations/meloetta/meloetta.animation.json",
+        "idleAnimation": "animation.meloetta.ground_idle"
+      }
+    }
+  },
+  "cavscobblemons": {
+    "name": "CavsCobbleMons",
+    "author": "Xcavalier, gxbjiiro, WITCH___DAGGER, Fresh_Rice, Coolrex, Diabolicpenny79, Narenhate",
+    "version": "1.4",
+    "source": "https://modrinth.com/datapack/cavscobblemons/version/j9azip42",
+    "license": "CC-BY-NC-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "sha512": "56c8df859e5e9800e567c160c732931e160680b06cc0c8424e200f8820e4c9ceae8f8b02d031197272021e44967f04d0fa4dd040eff7f9631a2853ef85c3e224",
+    "changes": "Original files preserved.",
+    "species": {
+      "chiyu": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/chiyu/chiyu.geo.json",
+        "texture": "assets/cobblemon/textures/pokemon/1004_chiyu/chiyu.png",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/chiyu/chiyu.animation.json",
+        "idleAnimation": "animation.chiyu.ground_idle",
+        "textureOverlay": "assets/cobblemon/textures/pokemon/1004_chiyu/chiyu_emissive.png"
+      },
+      "cresselia": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/cresselia/cresselia.geo.json",
+        "texture": "assets/cobblemon/textures/pokemon/cresselia/cresselia.png",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/cresselia/cresselia.animation.json",
+        "idleAnimation": "animation.cresselia.ground_idle"
+      },
+      "stakataka": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/stakataka/stakataka.geo.json",
+        "texture": "assets/cobblemon/textures/pokemon/0805_stakataka/stakataka.png",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/stakataka/stakataka.animation.json",
+        "idleAnimation": "animation.stakataka.ground_idle"
+      },
+      "tinglu": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/tinglu/tinglu.geo.json",
+        "texture": "assets/cobblemon/textures/pokemon/1003_tinglu/tinglu.png",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/tinglu/tinglu.animation.json",
+        "idleAnimation": "animation.tinglu.ground_idle"
+      },
+      "virizion": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/virizion/virizion.geo.json",
+        "texture": "assets/cobblemon/textures/pokemon/virizion/virizion.png",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/virizion/virizion.animation.json",
+        "idleAnimation": "animation.virizion.ground_idle"
+      },
+      "wochien": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/wochien/wochien.geo.json",
+        "texture": "assets/cobblemon/textures/pokemon/1001_wochien/wochien.png",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/wochien/wochien.animation.json",
+        "idleAnimation": "animation.wochien.ground_idle"
+      }
+    }
+  },
+  "planeta-cobblemon-pokemon-pack": {
+    "name": "Planeta Cobblemon Pokémon Pack",
+    "author": "planetacobblemon",
+    "version": "2.2",
+    "source": "https://modrinth.com/datapack/planeta-cobblemon-pokemon-pack/version/mdyB28R2",
+    "license": "CC-BY-ND-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-nd/4.0/",
+    "sha512": "9168af741389639e648027509337e9701daa794a24d4360a62287e82f4433f9679a818e8ffa202b0e3b1371e476c241d7e5c3c4b9e84e64e76eb232796e3443c",
+    "changes": "Original files preserved.",
+    "species": {
+      "celesteela": {
+        "model": "assets/cobblemon/bedrock/models/0797_celesteela/celesteela.geo.json",
+        "texture": "assets/cobblemon/textures/pokemon/0797_celesteela/celesteela.png",
+        "animation": "assets/cobblemon/bedrock/animations/0797_celesteela/celesteela.animation.json",
+        "idleAnimation": "animation.celesteela.ground_idle"
+      },
+      "heatran": {
+        "model": "assets/cobblemon/bedrock/models/0485_heatran/heatran.geo.json",
+        "texture": "assets/cobblemon/textures/pokemon/0485_heatran/heatran.png",
+        "animation": "assets/cobblemon/bedrock/animations/0485_heatran/heatran.animation.json",
+        "idleAnimation": "animation.heatran.ground_idle"
+      },
+      "ironboulder": {
+        "model": "assets/cobblemon/bedrock/models/1022_ironboulder/ironboulder.geo.json",
+        "texture": "assets/cobblemon/textures/pokemon/1022_ironboulder/ironboulder.png",
+        "animation": "assets/cobblemon/bedrock/animations/1022_ironboulder/ironboulder.animation.json",
+        "idleAnimation": "animation.ironboulder.ground_idle"
+      },
+      "ironcrown": {
+        "model": "assets/cobblemon/bedrock/models/1023_ironcrown/ironcrown.geo.json",
+        "texture": "assets/cobblemon/textures/pokemon/1023_ironcrown/ironcrown.png",
+        "animation": "assets/cobblemon/bedrock/animations/1023_ironcrown/ironcrown.animation.json",
+        "idleAnimation": "animation.ironcrown.ground_idle"
+      },
+      "ironhands": {
+        "model": "assets/cobblemon/bedrock/models/0992_ironhands/ironhands.geo.json",
+        "texture": "assets/cobblemon/textures/pokemon/0992_ironhands/ironhands.png",
+        "animation": "assets/cobblemon/bedrock/animations/0992_ironhands/ironhands.animation.json",
+        "idleAnimation": "animation.ironhands.ground_idle"
+      },
+      "ironjugulis": {
+        "model": "assets/cobblemon/bedrock/models/0993_ironjugulis/ironjugulis.geo.json",
+        "texture": "assets/cobblemon/textures/pokemon/0993_ironjugulis/ironjugulis.png",
+        "animation": "assets/cobblemon/bedrock/animations/0993_ironjugulis/ironjugulis.animation.json",
+        "idleAnimation": "animation.ironjugulis.air_idle"
+      }
+    }
+  },
+  "cloudmons": {
+    "name": "CloudMons 〖Cobblemon〗",
+    "author": "Wi2tert, Coolrex",
+    "version": "0.3.4",
+    "source": "https://modrinth.com/datapack/cloudmons/version/GAxW1pV6",
+    "license": "CC-BY-NC-SA-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "sha512": "8f5917cfa0f592a19cc57c6bd6ef94a54b7f192fa61bec3684b13375b1ec1a8e2a93f07452602f246b49e870fce9d368bf174a73fbf74c22b046849e220342a8",
+    "changes": "Original files preserved.",
+    "species": {
+      "brutebonnet": {
+        "model": "assets/cobblemon/bedrock/models/brutebonnet/brutebonnet.geo.json",
+        "texture": "assets/cobblemon/textures/pokemon/brutebonnet/brutebonnet.png",
+        "animation": "assets/cobblemon/bedrock/animations/brutebonnet/brutebonnet.animation.json",
+        "idleAnimation": "animation.brutebonnet.ground_idle"
+      },
+      "greattusk": {
+        "model": "assets/cobblemon/bedrock/models/greattusk/greattusk.geo.json",
+        "texture": "assets/cobblemon/textures/pokemon/greattusk/greattusk.png",
+        "animation": "assets/cobblemon/bedrock/animations/greattusk/greattusk.animation.json",
+        "idleAnimation": "animation.greattusk.ground_idle"
+      },
+      "mandibuzz": {
+        "model": "assets/cobblemon/bedrock/models/mandibuzz/mandibuzz.geo.json",
+        "texture": "assets/cobblemon/textures/pokemon/mandibuzz/mandibuzz.png",
+        "animation": "assets/cobblemon/bedrock/animations/mandibuzz/mandibuzz.animation.json",
+        "idleAnimation": "animation.mandibuzz.ground_idle"
+      },
+      "vullaby": {
+        "model": "assets/cobblemon/bedrock/models/vullaby/vullaby.geo.json",
+        "texture": "assets/cobblemon/textures/pokemon/vullaby/vullaby.png",
+        "animation": "assets/cobblemon/bedrock/animations/vullaby/vullaby.animation.json",
+        "idleAnimation": "animation.vullaby.ground_idle"
+      }
+    }
+  },
+  "ashimons": {
+    "name": "AshiMons [cobblemon]",
+    "author": "ASHISK",
+    "version": "1.3",
+    "source": "https://modrinth.com/datapack/ashimons/version/Ea7yLWiM",
+    "license": "CC-BY-NC-ND-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "sha512": "fa712a34714e3ea93300fe97a20bce88a3214e0e971fbd4de48415deb20c947c4b9065d6391a4d00c934d7996b03020b3599cadd46858c92213972f967b93510",
+    "changes": "Original files preserved.",
+    "species": {
+      "manaphy": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/manaphy.geo.json",
+        "texture": "assets/cobblemon/textures/pokemon/manaphy/manaphy.png",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/manaphy.animation.json",
+        "idleAnimation": "animation.manaphy.ground_idle"
+      },
+      "phione": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/phione.geo.json",
+        "texture": "assets/cobblemon/textures/pokemon/phione/phione.png",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/phione.animation.json",
+        "idleAnimation": "animation.phione.ground_idle"
+      },
+      "ragingbolt": {
+        "model": "assets/cobblemon/bedrock/pokemon/models/ragingbolt.geo.json",
+        "texture": "assets/cobblemon/textures/pokemon/ragingbolt/ragingbolt.png",
+        "animation": "assets/cobblemon/bedrock/pokemon/animations/ragingbolt.animation.json",
+        "idleAnimation": "animation.ragingbolt.ground_idle"
+      }
+    }
+  },
+  "kales-cobblemon-collection": {
+    "name": "Kale's Collection [Cobblemon]",
+    "author": "Kale (kylbrez)",
+    "version": "1.8.2",
+    "source": "https://modrinth.com/datapack/kales-cobblemon-collection/version/WgXdM1uZ",
+    "license": "CC-BY-NC-ND-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "sha512": "59487bcef4c94e7233238efc4d98649e4fd15db48112db18be4b1c851e75f43dd9d8714e0a7cbb62b5b3e7ce3eee6ae598e8d232ec6814e844047f1d61f225f6",
+    "changes": "Original files preserved.",
+    "species": {
+      "deoxys": {
+        "model": "assets/cobblemon/bedrock/models/deoxys/deoxys.geo.json",
+        "texture": "assets/cobblemon/textures/pokemon/0386_deoxys/deoxys.png",
+        "animation": "assets/cobblemon/bedrock/animations/deoxys/deoxys.animation.json",
+        "idleAnimation": "animation.deoxys.ground_idle"
+      },
+      "ironbundle": {
+        "model": "assets/cobblemon/bedrock/models/ironbundle/ironbundle.geo.json",
+        "texture": "assets/cobblemon/textures/pokemon/0991_ironbundle/ironbundle.png",
+        "animation": "assets/cobblemon/bedrock/animations/ironbundle/ironbundle.animation.json",
+        "idleAnimation": "animation.ironbundle.ground_idle",
+        "textureOverlay": "assets/cobblemon/textures/pokemon/0991_ironbundle/ironbundle_emissive.png"
+      },
+      "irontreads": {
+        "model": "assets/cobblemon/bedrock/models/irontreads/irontreads.geo.json",
+        "texture": "assets/cobblemon/textures/pokemon/0990_irontreads/irontreads.png",
+        "animation": "assets/cobblemon/bedrock/animations/irontreads/irontreads.animation.json",
+        "idleAnimation": "animation.irontreads.ground_idle",
+        "textureOverlay": "assets/cobblemon/textures/pokemon/0990_irontreads/irontreads_emissive.png"
+      },
+      "slitherwing": {
+        "model": "assets/cobblemon/bedrock/models/slitherwing/slitherwing.geo.json",
+        "texture": "assets/cobblemon/textures/pokemon/0988_slitherwing/slitherwing.png",
+        "animation": "assets/cobblemon/bedrock/animations/slitherwing/slitherwing.animation.json",
+        "idleAnimation": "animation.slitherwing.ground_idle"
+      }
+    }
+  }
+}

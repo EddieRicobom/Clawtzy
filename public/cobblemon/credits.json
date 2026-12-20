@@ -5,9 +5,9 @@
   "versionUrl": "https://modrinth.com/mod/cobblemon/version/PdOzYHKU",
   "sha512": "8ba3bc7eb0bb6d52309ca339dfc9fb11adcffebe36d183e0a8df7c8e741edbcbc436c60cc877fd2b42aa224670825cf4f55946676b58ecf0e998f9feae2173c2",
   "artLicense": "https://gitlab.com/cable-mc/cobblemon-assets/-/blob/master/LICENSE",
-  "changes": "Original asset bytes and notices are preserved. The release assets are under jar/ and supplemental Cobblemon source assets are under source/.",
+  "changes": "Original asset bytes and notices are preserved. Assets come from jar/, source/, and the separately licensed addons/.",
   "species": 1025,
-  "speciesWithModels": 907,
+  "speciesWithModels": 959,
   "speciesWithModelsInRelease": 905,
   "sourceModels": [
     {
@@ -21,6 +21,144 @@
       "source": "https://gitlab.com/cable-mc/cobblemon-assets/-/tree/158bca53d4c4e8609efee882537b4cb8fe76b31d/blockbench/pokemon/gen7/0794_buzzwole",
       "author": "Cobblemon Team and contributors",
       "license": "cobblemon/source/blockbench/pokemon/gen7/0794_buzzwole/LICENSE"
+    }
+  ],
+  "addonModels": [
+    {
+      "name": "Pokemans Pack [Cobblemon]",
+      "author": "Tontra, pandalistics, Lazaro21522, ASHISK, easy_____",
+      "version": "9.1 (v15)",
+      "source": "https://modrinth.com/datapack/cobblemon-pokemans/version/YRMjzyUR",
+      "license": "CC-BY-NC-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "sha512": "54011599bbe0e6aff1689f808c0619b8252fee1dc8393c23254e80ba21a79f4cbca6663a0274df48a590a3c7fc392439c8e1cf3f637d8be1eb6a140226f492a5",
+      "changes": "Original files preserved.",
+      "species": [
+        "arceus",
+        "dialga",
+        "enamorus",
+        "fezandipiti",
+        "giratina",
+        "groudon",
+        "hoopa",
+        "keldeo",
+        "kubfu",
+        "kyogre",
+        "kyurem",
+        "landorus",
+        "munkidori",
+        "okidogi",
+        "palkia",
+        "reshiram",
+        "silvally",
+        "thundurus",
+        "tornadus",
+        "type-null",
+        "urshifu",
+        "zacian",
+        "zamazenta",
+        "zekrom"
+      ]
+    },
+    {
+      "name": "Legends & Myths (Cobblemon)",
+      "author": "Multifruit, Denvab, rabitt9933, Ojcastillo29, fire_jaguar, Glace09, Alonzurro, mitchooart, BlueZulfish",
+      "version": "3.1",
+      "source": "https://modrinth.com/datapack/legends-myths/version/gznkKXv0",
+      "license": "CC-BY-NC-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "sha512": "e6186ee2b5a023ed387506a92ac6cedb2a57599244860eabe0fd7bab00d412a1818b843c161b90080529714379def4bad1b329141f47920d02e20e19a73fe1d0",
+      "changes": "Original files preserved.",
+      "species": [
+        "calyrex",
+        "genesect",
+        "glastrier",
+        "magearna",
+        "meloetta"
+      ]
+    },
+    {
+      "name": "CavsCobbleMons",
+      "author": "Xcavalier, gxbjiiro, WITCH___DAGGER, Fresh_Rice, Coolrex, Diabolicpenny79, Narenhate",
+      "version": "1.4",
+      "source": "https://modrinth.com/datapack/cavscobblemons/version/j9azip42",
+      "license": "CC-BY-NC-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "sha512": "56c8df859e5e9800e567c160c732931e160680b06cc0c8424e200f8820e4c9ceae8f8b02d031197272021e44967f04d0fa4dd040eff7f9631a2853ef85c3e224",
+      "changes": "Original files preserved.",
+      "species": [
+        "chi-yu",
+        "cresselia",
+        "stakataka",
+        "ting-lu",
+        "virizion",
+        "wo-chien"
+      ]
+    },
+    {
+      "name": "Planeta Cobblemon Pokémon Pack",
+      "author": "planetacobblemon",
+      "version": "2.2",
+      "source": "https://modrinth.com/datapack/planeta-cobblemon-pokemon-pack/version/mdyB28R2",
+      "license": "CC-BY-ND-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nd/4.0/",
+      "sha512": "9168af741389639e648027509337e9701daa794a24d4360a62287e82f4433f9679a818e8ffa202b0e3b1371e476c241d7e5c3c4b9e84e64e76eb232796e3443c",
+      "changes": "Original files preserved.",
+      "species": [
+        "celesteela",
+        "heatran",
+        "iron-boulder",
+        "iron-crown",
+        "iron-hands",
+        "iron-jugulis"
+      ]
+    },
+    {
+      "name": "CloudMons 〖Cobblemon〗",
+      "author": "Wi2tert, Coolrex",
+      "version": "0.3.4",
+      "source": "https://modrinth.com/datapack/cloudmons/version/GAxW1pV6",
+      "license": "CC-BY-NC-SA-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "sha512": "8f5917cfa0f592a19cc57c6bd6ef94a54b7f192fa61bec3684b13375b1ec1a8e2a93f07452602f246b49e870fce9d368bf174a73fbf74c22b046849e220342a8",
+      "changes": "Original files preserved.",
+      "species": [
+        "brute-bonnet",
+        "great-tusk",
+        "mandibuzz",
+        "vullaby"
+      ]
+    },
+    {
+      "name": "AshiMons [cobblemon]",
+      "author": "ASHISK",
+      "version": "1.3",
+      "source": "https://modrinth.com/datapack/ashimons/version/Ea7yLWiM",
+      "license": "CC-BY-NC-ND-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+      "sha512": "fa712a34714e3ea93300fe97a20bce88a3214e0e971fbd4de48415deb20c947c4b9065d6391a4d00c934d7996b03020b3599cadd46858c92213972f967b93510",
+      "changes": "Original files preserved.",
+      "species": [
+        "manaphy",
+        "phione",
+        "raging-bolt"
+      ]
+    },
+    {
+      "name": "Kale's Collection [Cobblemon]",
+      "author": "Kale (kylbrez)",
+      "version": "1.8.2",
+      "source": "https://modrinth.com/datapack/kales-cobblemon-collection/version/WgXdM1uZ",
+      "license": "CC-BY-NC-ND-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+      "sha512": "59487bcef4c94e7233238efc4d98649e4fd15db48112db18be4b1c851e75f43dd9d8714e0a7cbb62b5b3e7ce3eee6ae598e8d232ec6814e844047f1d61f225f6",
+      "changes": "Original files preserved.",
+      "species": [
+        "deoxys",
+        "iron-bundle",
+        "iron-treads",
+        "slither-wing"
+      ]
     }
   ],
   "geometryFiles": 1171,

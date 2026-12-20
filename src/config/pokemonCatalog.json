@@ -3423,21 +3423,20 @@
     "key": "kyogre",
     "name": "Kyogre",
     "dex": 382,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/models/kyogre.geo.json",
+    "texture": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/textures/pokemon/kyogre/kyogre.png",
+    "animation": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/animations/pokemans_kyogre.animation.json",
+    "textureOverlay": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/textures/pokemon/kyogre/kyogre_emissive.png",
+    "idleAnimation": "animation.pokemans_kyogre.water_idle"
   },
   {
     "key": "groudon",
     "name": "Groudon",
     "dex": 383,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/models/groudon.geo.json",
+    "texture": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/textures/pokemon/groudon/groudon.png",
+    "animation": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/animations/pokemans_groudon.animation.json",
+    "idleAnimation": "animation.pokemans_groudon.ground_idle"
   },
   {
     "key": "rayquaza",
@@ -3462,11 +3461,10 @@
     "key": "deoxys",
     "name": "Deoxys",
     "dex": 386,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/kales-cobblemon-collection/assets/cobblemon/bedrock/models/deoxys/deoxys.geo.json",
+    "texture": "cobblemon/addons/kales-cobblemon-collection/assets/cobblemon/textures/pokemon/0386_deoxys/deoxys.png",
+    "animation": "cobblemon/addons/kales-cobblemon-collection/assets/cobblemon/bedrock/animations/deoxys/deoxys.animation.json",
+    "idleAnimation": "animation.deoxys.ground_idle"
   },
   {
     "key": "turtwig",
@@ -4333,31 +4331,28 @@
     "key": "dialga",
     "name": "Dialga",
     "dex": 483,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/models/dialga.geo.json",
+    "texture": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/textures/pokemon/dialga/dialga.png",
+    "animation": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/animations/pokemans_dialga.animation.json",
+    "idleAnimation": "animation.pokemans_dialga.ground_idle"
   },
   {
     "key": "palkia",
     "name": "Palkia",
     "dex": 484,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/models/palkia.geo.json",
+    "texture": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/textures/pokemon/palkia/palkia.png",
+    "animation": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/animations/pokemans_palkia.animation.json",
+    "idleAnimation": "animation.pokemans_palkia.ground_idle"
   },
   {
     "key": "heatran",
     "name": "Heatran",
     "dex": 485,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/planeta-cobblemon-pokemon-pack/assets/cobblemon/bedrock/models/0485_heatran/heatran.geo.json",
+    "texture": "cobblemon/addons/planeta-cobblemon-pokemon-pack/assets/cobblemon/textures/pokemon/0485_heatran/heatran.png",
+    "animation": "cobblemon/addons/planeta-cobblemon-pokemon-pack/assets/cobblemon/bedrock/animations/0485_heatran/heatran.animation.json",
+    "idleAnimation": "animation.heatran.ground_idle"
   },
   {
     "key": "regigigas",
@@ -4372,41 +4367,37 @@
     "key": "giratina",
     "name": "Giratina",
     "dex": 487,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/models/giratina.geo.json",
+    "texture": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/textures/pokemon/giratina/giratina.png",
+    "animation": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/animations/pokemans_giratina.animation.json",
+    "idleAnimation": "animation.pokemans_giratina.ground_idle"
   },
   {
     "key": "cresselia",
     "name": "Cresselia",
     "dex": 488,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cavscobblemons/assets/cobblemon/bedrock/pokemon/models/cresselia/cresselia.geo.json",
+    "texture": "cobblemon/addons/cavscobblemons/assets/cobblemon/textures/pokemon/cresselia/cresselia.png",
+    "animation": "cobblemon/addons/cavscobblemons/assets/cobblemon/bedrock/pokemon/animations/cresselia/cresselia.animation.json",
+    "idleAnimation": "animation.cresselia.ground_idle"
   },
   {
     "key": "phione",
     "name": "Phione",
     "dex": 489,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/ashimons/assets/cobblemon/bedrock/pokemon/models/phione.geo.json",
+    "texture": "cobblemon/addons/ashimons/assets/cobblemon/textures/pokemon/phione/phione.png",
+    "animation": "cobblemon/addons/ashimons/assets/cobblemon/bedrock/pokemon/animations/phione.animation.json",
+    "idleAnimation": "animation.phione.ground_idle"
   },
   {
     "key": "manaphy",
     "name": "Manaphy",
     "dex": 490,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/ashimons/assets/cobblemon/bedrock/pokemon/models/manaphy.geo.json",
+    "texture": "cobblemon/addons/ashimons/assets/cobblemon/textures/pokemon/manaphy/manaphy.png",
+    "animation": "cobblemon/addons/ashimons/assets/cobblemon/bedrock/pokemon/animations/manaphy.animation.json",
+    "idleAnimation": "animation.manaphy.ground_idle"
   },
   {
     "key": "darkrai",
@@ -4432,11 +4423,11 @@
     "key": "arceus",
     "name": "Arceus",
     "dex": 493,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/models/arceus.geo.json",
+    "texture": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/textures/pokemon/arceus/arceus.png",
+    "animation": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/animations/pokemans_arceus.animation.json",
+    "textureOverlay": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/textures/pokemon/arceus/arceus_emmisive.png",
+    "idleAnimation": "animation.pokemans_arceus.ground_idle"
   },
   {
     "key": "victini",
@@ -5652,21 +5643,19 @@
     "key": "vullaby",
     "name": "Vullaby",
     "dex": 629,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cloudmons/assets/cobblemon/bedrock/models/vullaby/vullaby.geo.json",
+    "texture": "cobblemon/addons/cloudmons/assets/cobblemon/textures/pokemon/vullaby/vullaby.png",
+    "animation": "cobblemon/addons/cloudmons/assets/cobblemon/bedrock/animations/vullaby/vullaby.animation.json",
+    "idleAnimation": "animation.vullaby.ground_idle"
   },
   {
     "key": "mandibuzz",
     "name": "Mandibuzz",
     "dex": 630,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cloudmons/assets/cobblemon/bedrock/models/mandibuzz/mandibuzz.geo.json",
+    "texture": "cobblemon/addons/cloudmons/assets/cobblemon/textures/pokemon/mandibuzz/mandibuzz.png",
+    "animation": "cobblemon/addons/cloudmons/assets/cobblemon/bedrock/animations/mandibuzz/mandibuzz.animation.json",
+    "idleAnimation": "animation.mandibuzz.ground_idle"
   },
   {
     "key": "heatmor",
@@ -5753,101 +5742,93 @@
     "key": "virizion",
     "name": "Virizion",
     "dex": 640,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cavscobblemons/assets/cobblemon/bedrock/pokemon/models/virizion/virizion.geo.json",
+    "texture": "cobblemon/addons/cavscobblemons/assets/cobblemon/textures/pokemon/virizion/virizion.png",
+    "animation": "cobblemon/addons/cavscobblemons/assets/cobblemon/bedrock/pokemon/animations/virizion/virizion.animation.json",
+    "idleAnimation": "animation.virizion.ground_idle"
   },
   {
     "key": "tornadus",
     "name": "Tornadus",
     "dex": 641,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/models/tornadus.geo.json",
+    "texture": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/textures/pokemon/tornadus/tornadus.png",
+    "animation": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/animations/pokemans_tornadus.animation.json",
+    "idleAnimation": "animation.pokemans_tornadus.ground_idle"
   },
   {
     "key": "thundurus",
     "name": "Thundurus",
     "dex": 642,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/models/thundurus.geo.json",
+    "texture": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/textures/pokemon/thundurus/thundurus.png",
+    "animation": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/animations/pokemans_thundurus.animation.json",
+    "idleAnimation": "animation.pokemans_thundurus.ground_idle"
   },
   {
     "key": "reshiram",
     "name": "Reshiram",
     "dex": 643,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/models/reshiram.geo.json",
+    "texture": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/textures/pokemon/reshiram/reshiram.png",
+    "animation": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/animations/pokemans_reshiram.animation.json",
+    "textureOverlay": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/textures/pokemon/reshiram/reshiram_emissive.png",
+    "idleAnimation": "animation.pokemans_reshiram.ground_idle"
   },
   {
     "key": "zekrom",
     "name": "Zekrom",
     "dex": 644,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/models/zekrom.geo.json",
+    "texture": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/textures/pokemon/zekrom/zekrom.png",
+    "animation": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/animations/pokemans_zekrom.animation.json",
+    "textureOverlay": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/textures/pokemon/zekrom/zekrom_emissive.png",
+    "idleAnimation": "animation.pokemans_zekrom.ground_idle"
   },
   {
     "key": "landorus",
     "name": "Landorus",
     "dex": 645,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/models/landorus.geo.json",
+    "texture": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/textures/pokemon/landorus/landorus.png",
+    "animation": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/animations/pokemans_landorus.animation.json",
+    "idleAnimation": "animation.pokemans_landorus.ground_idle"
   },
   {
     "key": "kyurem",
     "name": "Kyurem",
     "dex": 646,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/models/kyurem.geo.json",
+    "texture": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/textures/pokemon/kyurem/kyurem.png",
+    "animation": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/animations/pokemans_kyurem.animation.json",
+    "idleAnimation": "animation.pokemans_kyurem.ground_idle"
   },
   {
     "key": "keldeo",
     "name": "Keldeo",
     "dex": 647,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/models/keldeo.geo.json",
+    "texture": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/textures/pokemon/keldeo/keldeo.png",
+    "animation": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/animations/pokemans_keldeo.animation.json",
+    "idleAnimation": "animation.pokemans_keldeo.ground_idle"
   },
   {
     "key": "meloetta",
     "name": "Meloetta",
     "dex": 648,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/legends-myths/assets/cobblemon/bedrock/models/meloetta/meloetta.geo.json",
+    "texture": "cobblemon/addons/legends-myths/assets/cobblemon/textures/pokemon/meloetta/meloetta.png",
+    "animation": "cobblemon/addons/legends-myths/assets/cobblemon/bedrock/animations/meloetta/meloetta.animation.json",
+    "idleAnimation": "animation.meloetta.ground_idle"
   },
   {
     "key": "genesect",
     "name": "Genesect",
     "dex": 649,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/legends-myths/assets/cobblemon/bedrock/models/genesect/genesect.geo.json",
+    "texture": "cobblemon/addons/legends-myths/assets/cobblemon/textures/pokemon/genesect/genesect_sd.png",
+    "animation": "cobblemon/addons/legends-myths/assets/cobblemon/bedrock/animations/genesect/genesect.animation.json",
+    "idleAnimation": "animation.genesect.ground_idle"
   },
   {
     "key": "chespin",
@@ -6485,11 +6466,10 @@
     "key": "hoopa",
     "name": "Hoopa",
     "dex": 720,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/models/hoopa.geo.json",
+    "texture": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/textures/pokemon/hoopa/hoopa.png",
+    "animation": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/animations/pokemans_hoopa.animation.json",
+    "idleAnimation": "animation.pokemans_hoopa.ground_idle"
   },
   {
     "key": "volcanion",
@@ -6954,21 +6934,20 @@
     "key": "type-null",
     "name": "Type: Null",
     "dex": 772,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/models/typenull.geo.json",
+    "texture": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/textures/pokemon/typenull/typenull.png",
+    "animation": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/animations/pokemans_typenull.animation.json",
+    "idleAnimation": "animation.pokemans_typenull.ground_idle"
   },
   {
     "key": "silvally",
     "name": "Silvally",
     "dex": 773,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/models/silvally.geo.json",
+    "texture": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/textures/pokemon/silvally/silvally.png",
+    "animation": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/animations/pokemans_silvally.animation.json",
+    "textureOverlay": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/textures/pokemon/silvally/silvally_emmisive.png",
+    "idleAnimation": "animation.pokemans_silvally.ground_idle"
   },
   {
     "key": "minior",
@@ -7190,11 +7169,10 @@
     "key": "celesteela",
     "name": "Celesteela",
     "dex": 797,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/planeta-cobblemon-pokemon-pack/assets/cobblemon/bedrock/models/0797_celesteela/celesteela.geo.json",
+    "texture": "cobblemon/addons/planeta-cobblemon-pokemon-pack/assets/cobblemon/textures/pokemon/0797_celesteela/celesteela.png",
+    "animation": "cobblemon/addons/planeta-cobblemon-pokemon-pack/assets/cobblemon/bedrock/animations/0797_celesteela/celesteela.animation.json",
+    "idleAnimation": "animation.celesteela.ground_idle"
   },
   {
     "key": "kartana",
@@ -7230,11 +7208,11 @@
     "key": "magearna",
     "name": "Magearna",
     "dex": 801,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/legends-myths/assets/cobblemon/bedrock/models/magearna/magearna.geo.json",
+    "texture": "cobblemon/addons/legends-myths/assets/cobblemon/textures/pokemon/magearna/magearna.png",
+    "animation": "cobblemon/addons/legends-myths/assets/cobblemon/bedrock/animations/magearna/magearna.animation.json",
+    "textureOverlay": "cobblemon/addons/legends-myths/assets/cobblemon/textures/pokemon/magearna/magearna_emissive.png",
+    "idleAnimation": "animation.magearna.ground_idle"
   },
   {
     "key": "marshadow",
@@ -7268,11 +7246,10 @@
     "key": "stakataka",
     "name": "Stakataka",
     "dex": 805,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cavscobblemons/assets/cobblemon/bedrock/pokemon/models/stakataka/stakataka.geo.json",
+    "texture": "cobblemon/addons/cavscobblemons/assets/cobblemon/textures/pokemon/0805_stakataka/stakataka.png",
+    "animation": "cobblemon/addons/cavscobblemons/assets/cobblemon/bedrock/pokemon/animations/stakataka/stakataka.animation.json",
+    "idleAnimation": "animation.stakataka.ground_idle"
   },
   {
     "key": "blacephalon",
@@ -8019,21 +7996,19 @@
     "key": "zacian",
     "name": "Zacian",
     "dex": 888,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/models/zacian.geo.json",
+    "texture": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/textures/pokemon/zacian/zacian.png",
+    "animation": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/animations/pokemans_zacian.animation.json",
+    "idleAnimation": "animation.pokemans_zacian.ground_idle"
   },
   {
     "key": "zamazenta",
     "name": "Zamazenta",
     "dex": 889,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/models/zamazenta.geo.json",
+    "texture": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/textures/pokemon/zamazenta/zamazenta.png",
+    "animation": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/animations/pokemans_zamazenta.animation.json",
+    "idleAnimation": "animation.pokemans_zamazenta.ground_idle"
   },
   {
     "key": "eternatus",
@@ -8048,21 +8023,19 @@
     "key": "kubfu",
     "name": "Kubfu",
     "dex": 891,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/models/kubfu.geo.json",
+    "texture": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/textures/pokemon/kubfu/kubfu.png",
+    "animation": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/animations/pokemans_kubfu.animation.json",
+    "idleAnimation": "animation.pokemans_kubfu.ground_idle"
   },
   {
     "key": "urshifu",
     "name": "Urshifu",
     "dex": 892,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/models/urshifu.geo.json",
+    "texture": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/textures/pokemon/urshifu/urshifu.png",
+    "animation": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/animations/pokemans_urshifu.animation.json",
+    "idleAnimation": "animation.pokemans_urshifu.ground_idle"
   },
   {
     "key": "zarude",
@@ -8095,11 +8068,10 @@
     "key": "glastrier",
     "name": "Glastrier",
     "dex": 896,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/legends-myths/assets/cobblemon/bedrock/models/glastrier/glastrier.geo.json",
+    "texture": "cobblemon/addons/legends-myths/assets/cobblemon/textures/pokemon/glastrier/glastrier.png",
+    "animation": "cobblemon/addons/legends-myths/assets/cobblemon/bedrock/animations/glastrier/glastrier.animation.json",
+    "idleAnimation": "animation.glastrier.ground_idle"
   },
   {
     "key": "spectrier",
@@ -8115,11 +8087,10 @@
     "key": "calyrex",
     "name": "Calyrex",
     "dex": 898,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/legends-myths/assets/cobblemon/bedrock/models/calyrex/calyrex.geo.json",
+    "texture": "cobblemon/addons/legends-myths/assets/cobblemon/textures/pokemon/calyrex/calyrex.png",
+    "animation": "cobblemon/addons/legends-myths/assets/cobblemon/bedrock/animations/calyrex/calyrex.animation.json",
+    "idleAnimation": "animation.calyrex.ground_idle"
   },
   {
     "key": "wyrdeer",
@@ -8179,11 +8150,10 @@
     "key": "enamorus",
     "name": "Enamorus",
     "dex": 905,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/models/enamorus.geo.json",
+    "texture": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/textures/pokemon/enamorus/enamorus.png",
+    "animation": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/animations/pokemans_enamorus.animation.json",
+    "idleAnimation": "animation.pokemans_enamorus.ground_idle"
   },
   {
     "key": "sprigatito",
@@ -8893,11 +8863,10 @@
     "key": "great-tusk",
     "name": "Great Tusk",
     "dex": 984,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cloudmons/assets/cobblemon/bedrock/models/greattusk/greattusk.geo.json",
+    "texture": "cobblemon/addons/cloudmons/assets/cobblemon/textures/pokemon/greattusk/greattusk.png",
+    "animation": "cobblemon/addons/cloudmons/assets/cobblemon/bedrock/animations/greattusk/greattusk.animation.json",
+    "idleAnimation": "animation.greattusk.ground_idle"
   },
   {
     "key": "scream-tail",
@@ -8913,11 +8882,10 @@
     "key": "brute-bonnet",
     "name": "Brute Bonnet",
     "dex": 986,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cloudmons/assets/cobblemon/bedrock/models/brutebonnet/brutebonnet.geo.json",
+    "texture": "cobblemon/addons/cloudmons/assets/cobblemon/textures/pokemon/brutebonnet/brutebonnet.png",
+    "animation": "cobblemon/addons/cloudmons/assets/cobblemon/bedrock/animations/brutebonnet/brutebonnet.animation.json",
+    "idleAnimation": "animation.brutebonnet.ground_idle"
   },
   {
     "key": "flutter-mane",
@@ -8933,11 +8901,10 @@
     "key": "slither-wing",
     "name": "Slither Wing",
     "dex": 988,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/kales-cobblemon-collection/assets/cobblemon/bedrock/models/slitherwing/slitherwing.geo.json",
+    "texture": "cobblemon/addons/kales-cobblemon-collection/assets/cobblemon/textures/pokemon/0988_slitherwing/slitherwing.png",
+    "animation": "cobblemon/addons/kales-cobblemon-collection/assets/cobblemon/bedrock/animations/slitherwing/slitherwing.animation.json",
+    "idleAnimation": "animation.slitherwing.ground_idle"
   },
   {
     "key": "sandy-shocks",
@@ -8953,41 +8920,39 @@
     "key": "iron-treads",
     "name": "Iron Treads",
     "dex": 990,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/kales-cobblemon-collection/assets/cobblemon/bedrock/models/irontreads/irontreads.geo.json",
+    "texture": "cobblemon/addons/kales-cobblemon-collection/assets/cobblemon/textures/pokemon/0990_irontreads/irontreads.png",
+    "animation": "cobblemon/addons/kales-cobblemon-collection/assets/cobblemon/bedrock/animations/irontreads/irontreads.animation.json",
+    "textureOverlay": "cobblemon/addons/kales-cobblemon-collection/assets/cobblemon/textures/pokemon/0990_irontreads/irontreads_emissive.png",
+    "idleAnimation": "animation.irontreads.ground_idle"
   },
   {
     "key": "iron-bundle",
     "name": "Iron Bundle",
     "dex": 991,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/kales-cobblemon-collection/assets/cobblemon/bedrock/models/ironbundle/ironbundle.geo.json",
+    "texture": "cobblemon/addons/kales-cobblemon-collection/assets/cobblemon/textures/pokemon/0991_ironbundle/ironbundle.png",
+    "animation": "cobblemon/addons/kales-cobblemon-collection/assets/cobblemon/bedrock/animations/ironbundle/ironbundle.animation.json",
+    "textureOverlay": "cobblemon/addons/kales-cobblemon-collection/assets/cobblemon/textures/pokemon/0991_ironbundle/ironbundle_emissive.png",
+    "idleAnimation": "animation.ironbundle.ground_idle"
   },
   {
     "key": "iron-hands",
     "name": "Iron Hands",
     "dex": 992,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/planeta-cobblemon-pokemon-pack/assets/cobblemon/bedrock/models/0992_ironhands/ironhands.geo.json",
+    "texture": "cobblemon/addons/planeta-cobblemon-pokemon-pack/assets/cobblemon/textures/pokemon/0992_ironhands/ironhands.png",
+    "animation": "cobblemon/addons/planeta-cobblemon-pokemon-pack/assets/cobblemon/bedrock/animations/0992_ironhands/ironhands.animation.json",
+    "idleAnimation": "animation.ironhands.ground_idle"
   },
   {
     "key": "iron-jugulis",
     "name": "Iron Jugulis",
     "dex": 993,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/planeta-cobblemon-pokemon-pack/assets/cobblemon/bedrock/models/0993_ironjugulis/ironjugulis.geo.json",
+    "texture": "cobblemon/addons/planeta-cobblemon-pokemon-pack/assets/cobblemon/textures/pokemon/0993_ironjugulis/ironjugulis.png",
+    "animation": "cobblemon/addons/planeta-cobblemon-pokemon-pack/assets/cobblemon/bedrock/animations/0993_ironjugulis/ironjugulis.animation.json",
+    "idleAnimation": "animation.ironjugulis.air_idle"
   },
   {
     "key": "iron-moth",
@@ -9061,11 +9026,10 @@
     "key": "wo-chien",
     "name": "Wo-Chien",
     "dex": 1001,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cavscobblemons/assets/cobblemon/bedrock/pokemon/models/wochien/wochien.geo.json",
+    "texture": "cobblemon/addons/cavscobblemons/assets/cobblemon/textures/pokemon/1001_wochien/wochien.png",
+    "animation": "cobblemon/addons/cavscobblemons/assets/cobblemon/bedrock/pokemon/animations/wochien/wochien.animation.json",
+    "idleAnimation": "animation.wochien.ground_idle"
   },
   {
     "key": "chien-pao",
@@ -9081,21 +9045,20 @@
     "key": "ting-lu",
     "name": "Ting-Lu",
     "dex": 1003,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cavscobblemons/assets/cobblemon/bedrock/pokemon/models/tinglu/tinglu.geo.json",
+    "texture": "cobblemon/addons/cavscobblemons/assets/cobblemon/textures/pokemon/1003_tinglu/tinglu.png",
+    "animation": "cobblemon/addons/cavscobblemons/assets/cobblemon/bedrock/pokemon/animations/tinglu/tinglu.animation.json",
+    "idleAnimation": "animation.tinglu.ground_idle"
   },
   {
     "key": "chi-yu",
     "name": "Chi-Yu",
     "dex": 1004,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cavscobblemons/assets/cobblemon/bedrock/pokemon/models/chiyu/chiyu.geo.json",
+    "texture": "cobblemon/addons/cavscobblemons/assets/cobblemon/textures/pokemon/1004_chiyu/chiyu.png",
+    "animation": "cobblemon/addons/cavscobblemons/assets/cobblemon/bedrock/pokemon/animations/chiyu/chiyu.animation.json",
+    "textureOverlay": "cobblemon/addons/cavscobblemons/assets/cobblemon/textures/pokemon/1004_chiyu/chiyu_emissive.png",
+    "idleAnimation": "animation.chiyu.ground_idle"
   },
   {
     "key": "roaring-moon",
@@ -9186,31 +9149,28 @@
     "key": "okidogi",
     "name": "Okidogi",
     "dex": 1014,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/models/okidogi.geo.json",
+    "texture": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/textures/pokemon/okidogi/okidogi.png",
+    "animation": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/animations/pokemans_okidogi.animation.json",
+    "idleAnimation": "animation.pokemans_okidogi.ground_idle"
   },
   {
     "key": "munkidori",
     "name": "Munkidori",
     "dex": 1015,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/models/munkidori.geo.json",
+    "texture": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/textures/pokemon/munkidori/munkidori.png",
+    "animation": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/animations/pokemans_munkidori.animation.json",
+    "idleAnimation": "animation.pokemans_munkidori.ground_idle"
   },
   {
     "key": "fezandipiti",
     "name": "Fezandipiti",
     "dex": 1016,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/models/fezandipiti.geo.json",
+    "texture": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/textures/pokemon/fezandipiti/fezandipiti.png",
+    "animation": "cobblemon/addons/cobblemon-pokemans/assets/pokemans/bedrock/pokemon/animations/pokemans_fezandipiti.animation.json",
+    "idleAnimation": "animation.pokemans_fezandipiti.ground_idle"
   },
   {
     "key": "ogerpon",
@@ -9254,31 +9214,28 @@
     "key": "raging-bolt",
     "name": "Raging Bolt",
     "dex": 1021,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/ashimons/assets/cobblemon/bedrock/pokemon/models/ragingbolt.geo.json",
+    "texture": "cobblemon/addons/ashimons/assets/cobblemon/textures/pokemon/ragingbolt/ragingbolt.png",
+    "animation": "cobblemon/addons/ashimons/assets/cobblemon/bedrock/pokemon/animations/ragingbolt.animation.json",
+    "idleAnimation": "animation.ragingbolt.ground_idle"
   },
   {
     "key": "iron-boulder",
     "name": "Iron Boulder",
     "dex": 1022,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/planeta-cobblemon-pokemon-pack/assets/cobblemon/bedrock/models/1022_ironboulder/ironboulder.geo.json",
+    "texture": "cobblemon/addons/planeta-cobblemon-pokemon-pack/assets/cobblemon/textures/pokemon/1022_ironboulder/ironboulder.png",
+    "animation": "cobblemon/addons/planeta-cobblemon-pokemon-pack/assets/cobblemon/bedrock/animations/1022_ironboulder/ironboulder.animation.json",
+    "idleAnimation": "animation.ironboulder.ground_idle"
   },
   {
     "key": "iron-crown",
     "name": "Iron Crown",
     "dex": 1023,
-    "model": "cobblemon/jar/assets/cobblemon/bedrock/generic/models/substitute.geo.json",
-    "texture": "cobblemon/jar/assets/cobblemon/textures/pokemon/substitute.png",
-    "animation": "cobblemon/jar/assets/cobblemon/bedrock/generic/animations/substitute.animation.json",
-    "idleAnimation": "animation.substitute.ground_idle",
-    "substitute": true
+    "model": "cobblemon/addons/planeta-cobblemon-pokemon-pack/assets/cobblemon/bedrock/models/1023_ironcrown/ironcrown.geo.json",
+    "texture": "cobblemon/addons/planeta-cobblemon-pokemon-pack/assets/cobblemon/textures/pokemon/1023_ironcrown/ironcrown.png",
+    "animation": "cobblemon/addons/planeta-cobblemon-pokemon-pack/assets/cobblemon/bedrock/animations/1023_ironcrown/ironcrown.animation.json",
+    "idleAnimation": "animation.ironcrown.ground_idle"
   },
   {
     "key": "terapagos",

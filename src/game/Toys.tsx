@@ -3,6 +3,7 @@ import { useFrame, useLoader } from '@react-three/fiber'
 import { RoundCuboidCollider, RigidBody, type RapierRigidBody } from '@react-three/rapier'
 import * as THREE from 'three'
 import { TOY, TOY_TYPE_MAP, TOY_TYPES, type ToyTypeDef } from '../config/gameConfig'
+import { withCobblemonOverlay } from './cobblemonTexture'
 import { toyBodies, useGameStore, type ToyMeta } from '../store/gameStore'
 import { buildCobblemonGeometry } from './cobblemonGeometry'
 import { prizeColliderArgs, prizeMass } from './prizeCollider'
@@ -119,10 +120,15 @@ export class CobblemonLoader extends THREE.Loader<THREE.BufferGeometry> {
   }
 }
 
+function pokemonTexturePaths({ texture, textureOverlay }: ToyTypeDef) {
+  const base = `${BASE_URL}${texture}`
+  return textureOverlay ? [base, `${BASE_URL}${textureOverlay}`] : [base]
+}
+
 export function clearPokemonAssets() {
   for (const pokemon of TOY_TYPES) {
     if (pokemon.model) useLoader.clear(CobblemonLoader, `${BASE_URL}${pokemon.model}`)
-    if (pokemon.texture) useLoader.clear(THREE.TextureLoader, `${BASE_URL}${pokemon.texture}`)
+    if (pokemon.texture) useLoader.clear(THREE.TextureLoader, pokemonTexturePaths(pokemon))
   }
 }
 
@@ -178,10 +184,14 @@ function configurePixelTexture(texture: THREE.Texture) {
   texture.needsUpdate = true
 }
 
-function ModelPokemonInstances({ model, texturePath, toys }: { model: string; texturePath: string; toys: ToyMeta[] }) {
-  const geometry = useLoader(CobblemonLoader, `${BASE_URL}${model}`)
-  const texture = useLoader(THREE.TextureLoader, `${BASE_URL}${texturePath}`)
-  useEffect(() => configurePixelTexture(texture), [texture])
+function ModelPokemonInstances({ pokemon, toys }: { pokemon: ToyTypeDef; toys: ToyMeta[] }) {
+  const geometry = useLoader(CobblemonLoader, `${BASE_URL}${pokemon.model}`)
+  const [baseTexture, overlay] = useLoader(THREE.TextureLoader, pokemonTexturePaths(pokemon))
+  const texture = useMemo(() => withCobblemonOverlay(baseTexture, overlay), [baseTexture, overlay])
+  useEffect(() => {
+    configurePixelTexture(texture)
+    if (texture !== baseTexture) return () => texture.dispose()
+  }, [baseTexture, texture])
   const collider = useMemo(() => {
     geometry.computeBoundingBox()
     return prizeColliderArgs(geometry.boundingBox!)
@@ -205,7 +215,7 @@ export function Toys() {
     const visuals = new Map<string, { pokemon: ToyTypeDef; toys: ToyMeta[] }>()
     for (const toy of toys) {
       const pokemon = TOY_TYPE_MAP[toy.type]
-      const visual = `${pokemon.model}|${pokemon.texture}`
+      const visual = `${pokemon.model}|${pokemon.texture}|${pokemon.textureOverlay ?? ''}`
       const group = visuals.get(visual)
       if (group) group.toys.push(toy)
       else visuals.set(visual, { pokemon, toys: [toy] })
@@ -215,7 +225,7 @@ export function Toys() {
   return (
     <>
       {Array.from(groups, ([visual, group]) => (
-        <ModelPokemonInstances key={visual} model={group.pokemon.model} texturePath={group.pokemon.texture} toys={group.toys} />
+        <ModelPokemonInstances key={visual} pokemon={group.pokemon} toys={group.toys} />
       ))}
     </>
   )

@@ -10,6 +10,11 @@ import { TOY, TOY_TYPES, TOY_TYPE_MAP, rollToyType } from '../config/gameConfig'
 import { prepareCobblemonIdle } from '../game/cobblemonAnimation'
 import { buildCobblemonGeometry, buildCobblemonRig } from '../game/cobblemonGeometry'
 
+const addonDocuments = import.meta.glob('../../public/cobblemon/addons/**/assets/**/*.json', {
+  eager: true, import: 'default',
+})
+const addonTextures = import.meta.glob('../../public/cobblemon/addons/**/assets/**/*.png')
+
 describe('toy types', () => {
   it('map covers every type with consistent keys', () => {
     for (const def of TOY_TYPES) {
@@ -21,13 +26,52 @@ describe('toy types', () => {
     expect(TOY_TYPES).toHaveLength(1025)
     expect(new Set(TOY_TYPES.map(({ dex }) => dex)).size).toBe(1025)
     expect(new Set(TOY_TYPES.map(({ key }) => key)).size).toBe(1025)
-    expect(TOY_TYPES.filter(({ substitute }) => !substitute)).toHaveLength(907)
+    expect(TOY_TYPES.filter(({ substitute }) => !substitute)).toHaveLength(959)
     for (const { model, texture, animation, substitute } of TOY_TYPES) {
-      expect(model).toMatch(/^cobblemon\/(jar|source)\//)
-      expect(texture).toMatch(/^cobblemon\/(jar|source)\//)
-      if (animation) expect(animation).toMatch(/^cobblemon\/(jar|source)\//)
+      expect(model).toMatch(/^cobblemon\/(jar|source|addons)\//)
+      expect(texture).toMatch(/^cobblemon\/(jar|source|addons)\//)
+      if (animation) expect(animation).toMatch(/^cobblemon\/(jar|source|addons)\//)
       expect(model.endsWith('/substitute.geo.json')).toBe(Boolean(substitute))
     }
+  })
+
+  it.each(TOY_TYPES.filter(({ model }) => model.startsWith('cobblemon/addons/')))(
+    'renders the imported $name prize and plays its original idle in the Pokédex',
+    ({ model, texture, textureOverlay, animation, idleAnimation }) => {
+      expect(animation).toBeDefined()
+      expect(idleAnimation).toBeDefined()
+      const document = addonDocuments[`../../public/${model}`]
+      const clips = addonDocuments[`../../public/${animation}`]
+      expect(addonTextures[`../../public/${texture}`]).toBeDefined()
+      if (textureOverlay) expect(addonTextures[`../../public/${textureOverlay}`]).toBeDefined()
+
+      const material = new MeshBasicMaterial()
+      const prize = buildCobblemonGeometry(document, TOY.radius * 2)
+      const rig = buildCobblemonRig(document, material)
+      try {
+        expect(prize.getAttribute('position').count).toBeGreaterThan(0)
+        const pose = prepareCobblemonIdle(clips, idleAnimation!, rig)
+        expect(pose).toBeTypeOf('function')
+        const snapshot = () => [...rig.joints.values()].flatMap(({ group }) => [
+          ...group.position.toArray(), ...group.quaternion.toArray(), ...group.scale.toArray(),
+        ])
+        pose!(0)
+        const rest = snapshot()
+        const moved = [0.25, 0.6, 1.1, 2.3, 3.7].some((time) => {
+          pose!(time)
+          return snapshot().some((axis, index) => Math.abs(axis - rest[index]) > 1e-5)
+        })
+        expect(moved).toBe(true)
+      } finally {
+        prize.dispose()
+        rig.dispose()
+        material.dispose()
+      }
+    },
+  )
+
+  it('includes the original markings layer for Arceus', () => {
+    expect(TOY_TYPE_MAP.arceus.textureOverlay).toMatch(/\/arceus_emmisive\.png$/)
   })
 
   it.each([

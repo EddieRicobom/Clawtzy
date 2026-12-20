@@ -7,6 +7,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import type { ToyTypeDef } from '../config/gameConfig'
 import { buildCobblemonRig } from '../game/cobblemonGeometry'
 import { prepareCobblemonIdle } from '../game/cobblemonAnimation'
+import { withCobblemonOverlay } from '../game/cobblemonTexture'
 import { useT } from '../i18n'
 
 export function PokemonPreview({ pokemon, onSettled }: { pokemon: ToyTypeDef; onSettled?: () => void }) {
@@ -19,7 +20,7 @@ export function PokemonPreview({ pokemon, onSettled }: { pokemon: ToyTypeDef; on
     if (status !== 'loading') onSettled?.()
   }, [status, onSettled])
   useEffect(() => {
-    const { model: modelPath, texture: texturePath, animation, idleAnimation } = pokemon
+    const { model: modelPath, texture: texturePath, textureOverlay, animation, idleAnimation } = pokemon
     const frame = frameRef.current!
     const canvas = document.createElement('canvas')
     canvas.setAttribute('role', 'img')
@@ -88,11 +89,19 @@ export function PokemonPreview({ pokemon, onSettled }: { pokemon: ToyTypeDef; on
       const response = await fetch(`${base}${modelPath}`, { signal: controller.signal })
       if (!response.ok) throw new Error('Could not load Pokémon model')
       const document = await response.json()
-      const texture = await new TextureLoader().loadAsync(`${base}${texturePath}`)
+      const loader = new TextureLoader()
+      const baseTexture = await loader.loadAsync(`${base}${texturePath}`)
+      const overlay = textureOverlay && !controller.signal.aborted
+        ? await loader.loadAsync(`${base}${textureOverlay}`).catch(() => undefined)
+        : undefined
       if (controller.signal.aborted) {
-        texture.dispose()
+        baseTexture.dispose()
+        overlay?.dispose()
         return
       }
+      const texture = withCobblemonOverlay(baseTexture, overlay)
+      overlay?.dispose()
+      if (texture !== baseTexture) baseTexture.dispose()
       material.map = texture
       texture.colorSpace = SRGBColorSpace
       texture.magFilter = NearestFilter

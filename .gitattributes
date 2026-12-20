@@ -1,3 +1,4 @@
 # Preserve the original bytes of assets from Cobblemon.
 /public/cobblemon/jar/** -text
 /public/cobblemon/source/** -text
+/public/cobblemon/addons/**/assets/** -text

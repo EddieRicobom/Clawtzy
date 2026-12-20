@@ -149,7 +149,7 @@ export function AlbumPanel() {
             </details>
             <p className="album-credits">
               <a href={ASSET_CREDITS} target="_blank" rel="noreferrer">{A.assetCredits}</a>{' · '}
-              <a href={ASSET_LICENSE} target="_blank" rel="noreferrer">CC BY-NC 3.0</a>
+              <a href={ASSET_LICENSE} target="_blank" rel="noreferrer">Cobblemon (CC BY-NC 3.0)</a>
             </p>
           </div>
         </div>

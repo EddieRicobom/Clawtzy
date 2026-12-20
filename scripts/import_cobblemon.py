@@ -1,4 +1,4 @@
-"""Extract Pokémon assets from the pinned release and index the vendored Cobblemon source models."""
+"""Extract the pinned Cobblemon release and index the vendored Pokémon models."""
 
 import argparse
 from collections import defaultdict
@@ -144,6 +144,37 @@ def source_references(public, release_references):
     return references, credits
 
 
+def addon_references(public, existing_references):
+    addon_dir = "cobblemon/addons/"
+    sources = json.loads((public / addon_dir / "sources.json").read_text(encoding="utf-8"))
+    references = {}
+    credits = []
+    for pack, source in sources.items():
+        species = []
+        for key, assets in source["species"].items():
+            if key in existing_references:
+                continue
+            if key in references:
+                raise ValueError(f"Multiple addon models selected for {key}")
+            row = {}
+            for field in ("model", "texture", "animation", "textureOverlay"):
+                if field == "textureOverlay" and field not in assets:
+                    continue
+                path = addon_dir + pack + "/" + assets[field]
+                if not (public / path).is_file():
+                    raise ValueError(f"Missing vendored addon asset: {path}")
+                row[field] = path
+            idle = assets["idleAnimation"]
+            animations = json.loads((public / row["animation"]).read_bytes())["animations"]
+            if not animations.get(idle, {}).get("bones"):
+                raise ValueError(f"Missing addon animation for {key}: {idle}")
+            references[key] = {**row, "idleAnimation": idle}
+            species.append(LEGACY_IDS.get(key, key))
+        if species:
+            credits.append({**source, "species": species})
+    return references, credits
+
+
 def evolution_families(species_data):
     neighbors = {key: set() for key in species_data}
     for key, species in species_data.items():
@@ -194,6 +225,8 @@ def import_catalog(jar_path, root):
         release_count = len(references)
         source_models, source_credits = source_references(public, references)
         references.update(source_models)
+        addon_models, addon_credits = addon_references(public, references)
+        references.update(addon_models)
         localization = read_json(jar, ASSETS + "lang/en_us.json")
         fallback = {
             "model": public_path(SUBSTITUTE_MODEL),
@@ -219,6 +252,8 @@ def import_catalog(jar_path, root):
         catalog.sort(key=lambda row: row["dex"])
         if len({row["key"] for row in catalog}) != len(catalog) or len({row["dex"] for row in catalog}) != len(catalog):
             raise ValueError("Duplicated species in the Cobblemon catalogue.")
+        if unknown := addon_models.keys() - species_data.keys():
+            raise ValueError(f"Unknown addon species: {sorted(unknown)}")
 
         resources = sorted(path for path in files if is_pokemon_resource(path))
         for path in resources:
@@ -240,18 +275,19 @@ def import_catalog(jar_path, root):
             "versionUrl": SOURCE,
             "sha512": SHA512,
             "artLicense": ART_SOURCE + "/-/blob/master/LICENSE",
-            "changes": "Original asset bytes and notices are preserved. The release assets are under jar/ and supplemental Cobblemon source assets are under source/.",
+            "changes": "Original asset bytes and notices are preserved. Assets come from jar/, source/, and the separately licensed addons/.",
             "species": len(catalog),
             "speciesWithModels": len(references),
             "speciesWithModelsInRelease": release_count,
             "sourceModels": source_credits,
+            "addonModels": addon_credits,
             "geometryFiles": sum(path.endswith(".geo.json") for path in resources),
             "animationFiles": sum(path.endswith(".animation.json") for path in resources),
             "resources": len(resources),
         })
         write_json(root / "src" / "config" / "pokemonCatalog.json", catalog)
         write_json(root / "src" / "config" / "pokemonEvolutionFamilies.json", evolution_families(species_data))
-        print(f"Imported {len(catalog)} species ({release_count} release models, {len(source_models)} source models, {len(catalog) - len(references)} substitutes) and {len(resources)} release files.")
+        print(f"Imported {len(catalog)} species ({release_count} release models, {len(source_models)} source models, {len(addon_models)} addon models, {len(catalog) - len(references)} substitutes) and {len(resources)} release files.")
 
 
 def main():
